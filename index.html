@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CITYTEC Pricing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#DF711D">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CITYTEC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil métier de commercial, net et rapide, chiffres d'abord
+   IDEA: le bon de commande / bordereau de chiffrage d'un installateur
+   PICTURE: l'outil lui-même : récap prix de revient → formule → prix de vente, grand
+   COLOUR and TYPE: orange CITYTEC #DF711D dominant, anthracite #232B2B, blanc ; Barlow Semi Condensed + Barlow
+   LAYOUT: barre latérale (bureau) / barre du bas (mobile), une colonne de travail + récap collant */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ef,#161a1a);--card:light-dark(#fff,#20262a);--ink:light-dark(#232B2B,#eef0f0);--mut:light-dark(#66706f,#9aa5a5);
+--line:light-dark(#e3dfda,#323a3d);--or:#DF711D;--or2:light-dark(#fbe9db,#3a2a1d);--dk:#232B2B;--ok:light-dark(#2f7d4f,#6fcf97);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,38px)}h2{font-size:22px}h3{font-size:18px}
+a{color:var(--or)}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--dk);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.logo{background:#fff;border-radius:12px;padding:10px 12px}.logo img{display:block;width:100%;height:auto}
+nav.side{display:flex;flex-direction:column;gap:3px}
+nav.side a{display:flex;align-items:center;gap:10px;color:#d9dede;text-decoration:none;padding:11px 12px;border-radius:10px;font-weight:600;min-height:44px}
+nav.side a:hover{background:#2f3838}nav.side a.on{background:var(--or);color:#fff}
+nav.side svg,nav.bot svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side small{margin-top:auto;color:#8d9898;font-size:13px}
+main{padding:clamp(18px,3vw,40px);padding-bottom:110px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:22px}
+.top p{margin:4px 0 0;color:var(--mut)}
+.mlogo{display:none}
+nav.bot{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{display:block;text-decoration:none;color:inherit}.stat b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.stat span{color:var(--mut);font-size:14px}
+.stat.hot{background:var(--or);border-color:var(--or);color:#fff}.stat.hot span{color:#fff;opacity:.9}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--or)}.btn.p{background:var(--or);border-color:var(--or);color:#fff}.btn.p:hover{filter:brightness(1.07)}
+.btn.sm{min-height:36px;padding:0 11px;font-size:14px}.btn.ghost{border-color:transparent;background:transparent}.btn.del{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--or) 55%,transparent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+input,select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.f{margin-bottom:12px}
+.search{max-width:360px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input{min-height:38px;padding:6px 8px;width:92px;max-width:110px}
+.badge{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--or2);color:light-dark(#9a4a0e,#ffb37a);white-space:nowrap}
+.badge.g{background:light-dark(#e2f2e8,#1d3326);color:var(--ok)}.badge.r{background:light-dark(#fbe3e1,#3b1f1d);color:var(--bad)}.badge.x{background:light-dark(#ecefef,#2b3336);color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.recap{position:sticky;top:16px}
+.big{font:700 clamp(34px,5vw,46px)/1 "Barlow Semi Condensed",sans-serif;color:var(--or);white-space:nowrap}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.kv span:last-child{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.auto{background:var(--or2);border-radius:10px;padding:9px 11px;font-size:14px;margin:8px 0}
+.pick{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.pick button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px Barlow,sans-serif;cursor:pointer;min-height:44px}
+.pick button:hover{background:var(--or2)}
+.fcard h3{margin-bottom:4px}.fcard .price{font:700 30px/1 "Barlow Semi Condensed",sans-serif;color:var(--or);margin-top:14px}
+.ov{position:fixed;inset:0;background:rgba(20,24,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg{background:var(--card);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px}
+.dlg h2{margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--dk);color:#fff;padding:11px 18px;border-radius:10px;z-index:60;font-weight:600;max-width:90vw}
+.note{font-size:13.5px;color:var(--mut)}
+.warn{background:light-dark(#fff4e5,#3a2b17);border:1px solid light-dark(#f3c68b,#6b4a1f);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:16px}
+.paper{background:#fff;color:#1d2424;border:1px solid var(--line);border-radius:10px;padding:18px;font-size:13.5px}
+.paper table{font-size:13px}.paper th{color:#fff;background:var(--dk);border:0}.paper td{border-color:#e6e2dd}
+.scroll{overflow-x:auto}
+@media(max-width:1080px){.work{grid-template-columns:minmax(0,1fr)}.recap{position:static}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{display:none}.mlogo{display:block;width:150px;margin-bottom:14px}
+nav.bot{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--dk);z-index:40;overflow-x:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.bot a{flex:1 0 74px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfd5d5;text-decoration:none;font-size:11.5px;font-weight:600;padding:6px 2px;border-radius:9px;min-height:48px;text-align:center}
+nav.bot a.on{color:#fff;background:var(--or)}.g3,.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}.stack td:last-child{display:flex;flex-wrap:wrap;gap:2px;padding-inline-start:0}.stack td:last-child::before{display:none}}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><img id="logoSide" alt="CITYTEC"></div>
+  <nav class="side" id="navSide"></nav>
+  <small>Télésurveillance assurée par Securitas Technology</small>
+</aside>
+<main id="main"><p class="note">Chargement…</p></main>
+</div>
+<nav class="bot" id="navBot"></nav>
+<div id="layer"></div>
+<div id="gate" style="position:fixed;inset:0;z-index:100;background:#232B2B;display:flex;align-items:center;justify-content:center;padding:20px">
+<form id="gateForm" style="background:#fff;color:#232B2B;border-radius:16px;padding:26px;width:min(360px,100%);text-align:center">
+<img id="gateLogo" alt="CITYTEC" style="width:190px;max-width:80%;margin-bottom:14px">
+<h2 style="font-size:20px;margin-bottom:12px">Code d'accès</h2>
+<input id="gateCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:12px;color:#232B2B;background:#fff">
+<button class="btn p" style="width:100%">Entrer</button>
+<p id="gateErr" style="color:#b3261e;font-size:14px;min-height:20px;margin:10px 0 0"></p>
+</form></div>
+
+<script>
+{
+const LOGO="data:image/png;base64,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";
+document.getElementById('logoSide').src=LOGO;
+const ICON={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+cat:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+form:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+cli:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6"/>',
+ts:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',
+mat:'<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>',
+com:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const VIEWS=[['accueil','Accueil','home'],['catalogue','Catalogue','cat'],['formules','Formules','form'],['clients','Clients','cli'],['devis-ts','Devis TS','ts'],['docu-admin','Docu Admin','doc'],['devis-materiel','Devis Mat.','mat'],['commerciaux','Commerciaux','com']];
+const LONG={'formules':'Formules de vente','devis-ts':'Devis Télésurveillance','devis-materiel':'Devis avec achat matériel'};
+const CATS={produit:'Produit',main_oeuvre:"Main d'œuvre",consommable:'Consommable',equipement:'Équipement',service_externe:'Service externe',divers:'Divers'};
+const STAT={brouillon:['Brouillon','x'],'envoyé':['Envoyé',''],'accepté':['Accepté','g'],'refusé':['Refusé','r']};
+const MAJ=1.3,TVA=0.2,COUT_MAT=1,COUT_INST=90;
+const SEED={"__v": 1, "articles": [{"id": "a01", "nom": "Centrale d'alarme - AJAX HUB 2 4G", "categorie": "produit", "unite": "unité", "prix_revient": 260.07, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a02", "nom": "Clavier à CODES - AJAX KEYPAD", "categorie": "produit", "unite": "unité", "prix_revient": 73.13, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a03", "nom": "Clavier à BADGES - AJAX KEYPAD", "categorie": "produit", "unite": "unité", "prix_revient": 91.7, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a04", "nom": "Badges (x3) - AJAX TAG", "categorie": "produit", "unite": "unité", "prix_revient": 13.9, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a05", "nom": "Télécommande - AJAX SPACE CONTROL", "categorie": "produit", "unite": "unité", "prix_revient": 23.17, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a06", "nom": "Détecteur de mouvement AVEC image - AJAX MOTION CAM", "categorie": "produit", "unite": "unité", "prix_revient": 106.09, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a07", "nom": "Détecteur de mouvement SANS image - AJAX MOTION PROTECT", "categorie": "produit", "unite": "unité", "prix_revient": 46.35, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a08", "nom": "Détecteur d'ouverture porte - AJAX DOOR PROTECT", "categorie": "produit", "unite": "unité", "prix_revient": 27.29, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a09", "nom": "Sirène intérieure - AJAX HOME SIREN", "categorie": "produit", "unite": "unité", "prix_revient": 46.35, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a10", "nom": "Sirène extérieure - AJAX STREET SIREN", "categorie": "produit", "unite": "unité", "prix_revient": 91.15, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a11", "nom": "Détecteur image extérieur - AJAX MC OUTDOOR", "categorie": "produit", "unite": "unité", "prix_revient": 197.77, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}, {"id": "a12", "nom": "Ajax IndoorCam", "categorie": "produit", "unite": "unité", "prix_revient": 163, "description": "", "actif": true, "created": "2026-12-07T00:00:00Z"}], "formules": [{"id": "f1", "nom": "FORMULE 1 - 44.5 €", "code": "PACK A", "coefficient": 1, "prix_abonnement": 44.5, "marge_min": 0, "marge_max": 500, "description": "", "created": "2026-12-07T00:00:00Z"}, {"id": "f2", "nom": "FORMULE 2 - 59.5 €", "code": "PACK B", "coefficient": 1, "prix_abonnement": 59.5, "marge_min": 500, "marge_max": 700, "description": "", "created": "2026-12-07T00:00:00Z"}, {"id": "f3", "nom": "FORMULE 3 - 74.5 €", "code": "PACK C", "coefficient": 1, "prix_abonnement": 74.5, "marge_min": 700, "marge_max": 800, "description": "", "created": "2026-12-07T00:00:00Z"}, {"id": "f4", "nom": "FORMULE 4 - 94.5 €", "code": "PACK D", "coefficient": 1, "prix_abonnement": 94.5, "marge_min": 800, "marge_max": 1100, "description": "", "created": "2026-12-07T00:00:00Z"}, {"id": "f5", "nom": "FORMULE 5 - 114.5 €", "code": "PACK E", "coefficient": 1, "prix_abonnement": 114.5, "marge_min": 1100, "marge_max": 1300, "description": "", "created": "2026-12-07T00:00:00Z"}, {"id": "f6", "nom": "FORMULE 6 - 134 €", "code": "PACK F", "coefficient": 1, "prix_abonnement": 134, "marge_min": 1300, "marge_max": 1500, "description": "", "created": "2026-12-07T00:00:00Z"}], "documents": [{"id": "d1", "nom": "Contrat TS PROFESSIONNEL", "description": "Pour vos contrats Securitas chez les Professionnels", "url": "docs/Contrat_TS_PROFESSIONNEL.pdf", "fichier_nom": "Contrat_TS_PROFESSIONNEL_Securitas_Pro_Connect_2025.pdf", "created": "2026-12-07T00:00:00Z"}, {"id": "d2", "nom": "Contrat TS RÉSIDENTIEL", "description": "Pour vos contrats Securitas en maisons et appartements", "url": "docs/Contrat_TS_RESIDENTIEL.pdf", "fichier_nom": "Contrat_TS_RESIDENTIEL_Securitas_Home_Connect_2025.pdf", "created": "2026-12-07T00:00:00Z"}, {"id": "d3", "nom": "Bulletin PARRAINAGE", "description": "Pour donner des mois gratuits à vos clients, il faut remplir ce bulletin de parrainage et faire signer par la personne qui parraine", "url": "https://base44.app/api/apps/6a097962bbc9f6b872401b6b/files/mp/public/6a097962bbc9f6b872401b6b/d010fbe3d_2023-09STSBulletindeparrainage.pdf", "fichier_nom": "2023-09 STS Bulletin de parrainage.pdf", "created": "2026-12-07T00:00:00Z"}, {"id": "d4", "nom": "Flyer Résidentiel", "description": "Flyer résidentiel maison et appartement", "url": "https://base44.app/api/apps/6a097962bbc9f6b872401b6b/files/mp/public/6a097962bbc9f6b872401b6b/93c0d7268_2025-01STSFlyerHomeConnect.pdf", "fichier_nom": "2025-01 STS Flyer Home Connect.pdf", "created": "2026-12-07T00:00:00Z"}, {"id": "d5", "nom": "Flyer Professionnel", "description": "Flyer professionnel", "url": "https://base44.app/api/apps/6a097962bbc9f6b872401b6b/files/mp/public/6a097962bbc9f6b872401b6b/4bb26f03f_2025-01STSFlyerProConnect.pdf", "fichier_nom": "2025-01 STS Flyer Pro Connect.pdf", "created": "2026-12-07T00:00:00Z"}], "clients": [], "commerciaux": [], "prestations": [], "devis": []};
+const COLS=['articles','formules','clients','commerciaux','prestations','devis','documents'];
+const S={};COLS.forEach(c=>S[c]=[]);
+let db=null,dlx=null,live=true,edit=null;const CITYTEC_MAIL='contact@citytec.com';const KEY='citytec_pricing_v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
+const fullName=o=>[o.prenom,o.nom].filter(Boolean).join(' ');
+const cliLabel=c=>fullName(c)+(c.nom_societe?' — '+c.nom_societe:'');
+const today=()=>{const z=new Date(),p=n=>String(n).padStart(2,'0');return `${z.getFullYear()}-${p(z.getMonth()+1)}-${p(z.getDate())}`};const pd=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?new Date(d+'T12:00:00'):new Date(d||Date.now());
+const fdate=d=>{try{return pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+const plus30=d=>{const x=pd(d);x.setDate(x.getDate()+30);return x};
+const stamp=()=>{const z=new Date(),p=n=>String(n).padStart(2,'0');return `${z.getFullYear()}${p(z.getMonth()+1)}${p(z.getDate())}-${p(z.getHours())}${p(z.getMinutes())}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- données ---------- */
+async function save(col,obj){
+  const o={...obj};const id=o.id||uid();delete o.id;o.updated=new Date().toISOString();if(!o.created)o.created=o.updated;
+  const i=S[col].findIndex(x=>x.id===id);const row={...o,id};if(i>=0)S[col][i]=row;else S[col].push(row);
+  sortCol(col);persist();render();return id}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Mémoire du téléphone pleine : enregistrement impossible')}}
+async function remove(col,id){S[col]=S[col].filter(x=>x.id!==id);persist();render()}
+function sortCol(c){const k={articles:'nom',clients:'nom',commerciaux:'nom',formules:'marge_min',documents:'nom'}[c];
+  S[c].sort((a,b)=>k==='marge_min'?(a.marge_min||0)-(b.marge_min||0):k?String(a[k]||'').localeCompare(String(b[k]||''),'fr'):String(b.created||'').localeCompare(String(a.created||'')))}
+
+/* ---------- navigation ---------- */
+function nav(){const v=cur();const h=(x,long)=>VIEWS.map(([k,l,i])=>`<a href="#${k}" class="${v===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[i]}</svg>${long&&LONG[k]?LONG[k]:l}</a>`).join('');
+  $('#navSide').innerHTML=h(0,1);$('#navBot').innerHTML=h(0,0)}
+function cur(){const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'accueil'}
+addEventListener('hashchange',()=>{const v=cur();if(edit&&!((edit.kind==='ts'&&v==='devis-ts')||(edit.kind==='mat'&&v==='devis-materiel')))edit=null;closeDlg();render();scrollTo(0,0)});
+function head(t,sub,btn){return `<img class="mlogo" src="${LOGO}" alt="CITYTEC"><div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btn||''}</div></div>${live?'':'<div class="warn">Mode hors ligne : les données ne sont pas enregistrées. Ouvrez la page depuis claude.ai, connecté, pour les sauvegarder.</div>'}`}
+
+function render(){nav();const v=cur();const m=$('#main');
+  if(v==='devis-ts'&&edit)m.innerHTML=vTSForm();else if(v==='devis-materiel'&&edit)m.innerHTML=vMatForm();
+  else m.innerHTML=({accueil:vHome,catalogue:vCat,formules:vForm,clients:vCli,'devis-ts':vTSList,'docu-admin':vDocs,'devis-materiel':vMatList,commerciaux:vCom})[v]();
+  m.firstElementChild&&m.classList.add('view');
+  const f=document.activeElement;if(window.__focus){const el=document.getElementById(window.__focus);if(el){el.focus();if(el.setSelectionRange&&el.type==='text'){const l=el.value.length;el.setSelectionRange(l,l)}}window.__focus=null}}
+
+/* ---------- accueil ---------- */
+function vHome(){const ca=S.prestations.reduce((s,p)=>s+(p.prix_vente||0),0);const last=[...S.prestations].sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,5);
+  return head('Tableau de bord','Chiffrez vos prestations de télésurveillance et de matériel',`<a class="btn p" href="#devis-ts" data-act="newts">+ Nouveau devis</a>`)+
+  `<div class="grid g4"><a class="card stat" href="#catalogue"><b>${S.articles.length}</b><span>Articles</span></a><a class="card stat" href="#formules"><b>${S.formules.length}</b><span>Formules</span></a><a class="card stat" href="#devis-ts"><b>${S.prestations.length}</b><span>Prestations</span></a><a class="card stat hot" href="#devis-ts"><b>${eur(ca)}</b><span>CA estimé</span></a></div>
+  <div class="card" style="margin-top:16px"><div class="top" style="margin-bottom:8px"><h2>Dernières prestations</h2><a href="#devis-ts">Voir tout</a></div>
+  ${last.length?`<table class="stack"><thead><tr><th>Référence</th><th>Client</th><th>Formule</th><th class="n">Prix de vente</th><th>Statut</th></tr></thead><tbody>${last.map(p=>`<tr><td>${esc(p.reference)}</td><td>${esc(p.nom_client)}</td><td>${esc(p.formule_nom)}</td><td class="n">${eur(p.prix_vente)}</td><td>${badge(p.statut)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">Aucune prestation<br><a href="#devis-ts" data-act="newts">Créez votre premier devis</a></div>`}</div>`}
+const badge=s=>{const b=STAT[s]||STAT.brouillon;return `<span class="badge ${b[1]}">${b[0]}</span>`};
+
+/* ---------- catalogue ---------- */
+let qCat='';
+function vCat(){const l=S.articles.filter(a=>(a.nom+' '+(a.description||'')).toLowerCase().includes(qCat.toLowerCase()));
+  return head('Catalogue',`${S.articles.length} articles · prix de revient HT`,`<button class="btn p" data-act="artNew">+ Nouvel article</button>`)+
+  `<div class="card"><input id="qCat" class="search" placeholder="Rechercher un article…" value="${esc(qCat)}" style="margin-bottom:10px">
+  ${l.length?`<table class="stack"><thead><tr><th>Article</th><th>Catégorie</th><th>Unité</th><th class="n">Prix de revient</th><th>État</th><th></th></tr></thead><tbody>${l.map(a=>`<tr><td><b>${esc(a.nom)}</b>${a.description?`<div class="note">${esc(a.description)}</div>`:''}</td><td><span class="badge">${esc(CATS[a.categorie]||a.categorie||'—')}</span></td><td>${esc(a.unite||'unité')}</td><td class="n">${eur(a.prix_revient)}</td><td>${a.actif===false?'<span class="badge x">Inactif</span>':'<span class="badge g">Actif</span>'}</td><td class="n"><button class="btn sm ghost" data-act="artEdit" data-id="${a.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="articles" data-id="${a.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun article</div>'}</div>`}
+function dlgArt(a){a=a||{nom:'',categorie:'produit',unite:'unité',prix_revient:'',description:'',actif:true};
+  dialog(a.id?"Modifier l'article":'Nouvel article',`<div class="f"><label for="d_nom">Nom *</label><input id="d_nom" value="${esc(a.nom)}"></div>
+  <div class="grid g2"><div class="f"><label for="d_cat">Catégorie</label><select id="d_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${a.categorie===k?'selected':''}>${v}</option>`).join('')}</select></div><div class="f"><label for="d_un">Unité</label><input id="d_un" value="${esc(a.unite)}"></div></div>
+  <div class="grid g2"><div class="f"><label for="d_pr">Prix de revient HT (€) *</label><input id="d_pr" inputmode="decimal" value="${esc(a.prix_revient)}"></div><div class="f"><label for="d_act">État</label><select id="d_act"><option value="1">Actif</option><option value="0" ${a.actif===false?'selected':''}>Inactif</option></select></div></div>
+  <div class="f"><label for="d_desc">Description</label><textarea id="d_desc">${esc(a.description)}</textarea></div>`,
+  async()=>{const nom=$('#d_nom').value.trim();if(!nom)return toast('Le nom est obligatoire');await save('articles',{...a,nom,categorie:$('#d_cat').value,unite:$('#d_un').value||'unité',prix_revient:num($('#d_pr').value),description:$('#d_desc').value,actif:$('#d_act').value==='1'});return true})}
+
+/* ---------- formules ---------- */
+function vForm(){return head('Formules de vente','Barème appliqué automatiquement selon le prix de revient du devis',`<button class="btn p" data-act="frmNew">+ Nouvelle formule</button>`)+
+  (S.formules.length?`<div class="grid g3">${S.formules.map(f=>`<div class="card fcard"><div class="row" style="justify-content:space-between"><span class="badge">${esc(f.code)}</span><span><button class="btn sm ghost" data-act="frmEdit" data-id="${f.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="formules" data-id="${f.id}">Supprimer</button></span></div>
+  <h3 style="margin-top:10px">${esc(f.nom)}</h3><div class="note">Coefficient ×${f.coefficient}${f.description?' · '+esc(f.description):''}</div>
+  <div class="row" style="justify-content:space-between;align-items:end"><div><div class="note">Abonnement mensuel</div><div class="price">${eur(f.prix_abonnement)}</div></div>${(f.marge_min>0||f.marge_max>0)?`<div style="text-align:right"><div class="note">Plage</div><b>${f.marge_min} € – ${f.marge_max} €</b></div>`:''}</div></div>`).join('')}</div>`:'<div class="card empty">Aucune formule</div>')}
+function dlgFrm(f){f=f||{nom:'',code:'',coefficient:1,prix_abonnement:0,marge_min:0,marge_max:0,description:''};
+  dialog(f.id?'Modifier la formule':'Nouvelle formule',`<div class="grid g2"><div class="f"><label for="d_nom">Nom *</label><input id="d_nom" value="${esc(f.nom)}" placeholder="Ex : Formule Standard"></div><div class="f"><label for="d_code">Code *</label><input id="d_code" value="${esc(f.code)}" placeholder="PACK A"></div></div>
+  <div class="grid g2"><div class="f"><label for="d_co">Coefficient multiplicateur *</label><input id="d_co" inputmode="decimal" value="${esc(f.coefficient)}"></div><div class="f"><label for="d_ab">Prix abonnement (€/mois)</label><input id="d_ab" inputmode="decimal" value="${esc(f.prix_abonnement)}"></div></div>
+  <div class="grid g2"><div class="f"><label for="d_min">Seuil min (€)</label><input id="d_min" inputmode="decimal" value="${esc(f.marge_min)}"></div><div class="f"><label for="d_max">Seuil max (€)</label><input id="d_max" inputmode="decimal" value="${esc(f.marge_max)}"></div></div>
+  <div class="f"><label for="d_desc">Description</label><textarea id="d_desc">${esc(f.description)}</textarea></div>`,
+  async()=>{const nom=$('#d_nom').value.trim(),code=$('#d_code').value.trim();if(!nom||!code)return toast('Nom et code obligatoires');await save('formules',{...f,nom,code,coefficient:num($('#d_co').value)||1,prix_abonnement:num($('#d_ab').value),marge_min:num($('#d_min').value),marge_max:num($('#d_max').value),description:$('#d_desc').value});return true})}
+
+/* ---------- clients ---------- */
+let qCli='';
+function vCli(){const l=S.clients.filter(c=>(cliLabel(c)+' '+(c.ville||'')+' '+(c.email||'')).toLowerCase().includes(qCli.toLowerCase()));
+  return head('Clients',`${S.clients.length} clients`,`<button class="btn p" data-act="cliNew">+ Nouveau client</button>`)+
+  `<div class="card"><input id="qCli" class="search" placeholder="Rechercher un client…" value="${esc(qCli)}" style="margin-bottom:10px">
+  ${l.length?`<table class="stack"><thead><tr><th>Client</th><th>Type</th><th>Ville</th><th>Téléphone</th><th>E-mail</th><th></th></tr></thead><tbody>${l.map(c=>`<tr><td><b>${esc(fullName(c))}</b>${c.nom_societe?`<div class="note">${esc(c.nom_societe)}</div>`:''}</td><td><span class="badge ${c.type_client==='professionnel'?'':'x'}">${c.type_client==='professionnel'?'Professionnel':'Résidentiel'}</span></td><td>${esc([c.code_postal,c.ville].filter(Boolean).join(' '))}</td><td>${esc(c.telephone)}</td><td>${esc(c.email)}</td><td class="n"><button class="btn sm ghost" data-act="cliEdit" data-id="${c.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="clients" data-id="${c.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun client</div>'}</div>`}
+function dlgCli(c,after){c=c||{prenom:'',nom:'',nom_societe:'',siret:'',adresse:'',code_postal:'',ville:'',telephone:'',email:'',type_client:'residentiel'};
+  const i=(id,l,v,ph='')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" placeholder="${ph}"></div>`;
+  dialog(c.id?'Modifier le client':'Nouveau client',`<div class="f"><label for="d_type">Type de client</label><select id="d_type"><option value="residentiel">Résidentiel (prix TTC)</option><option value="professionnel" ${c.type_client==='professionnel'?'selected':''}>Professionnel (prix HT)</option></select></div>
+  <div class="grid g2">${i('d_pre','Prénom',c.prenom)}${i('d_nom','Nom *',c.nom)}</div><div class="grid g2">${i('d_soc','Société',c.nom_societe)}${i('d_siret','SIRET',c.siret)}</div>
+  ${i('d_adr','Adresse',c.adresse)}<div class="grid g2">${i('d_cp','Code postal',c.code_postal)}${i('d_vil','Ville',c.ville)}</div><div class="grid g2">${i('d_tel','Téléphone',c.telephone)}${i('d_mail','E-mail',c.email)}</div>`,
+  async()=>{const nom=$('#d_nom').value.trim();if(!nom)return toast('Le nom est obligatoire');const o={...c,type_client:$('#d_type').value,prenom:$('#d_pre').value.trim(),nom,nom_societe:$('#d_soc').value.trim(),siret:$('#d_siret').value.trim(),adresse:$('#d_adr').value.trim(),code_postal:$('#d_cp').value.trim(),ville:$('#d_vil').value.trim(),telephone:$('#d_tel').value.trim(),email:$('#d_mail').value.trim()};const id=await save('clients',o);after&&after({...o,id});return true})}
+
+/* ---------- commerciaux ---------- */
+function vCom(){return head('Commerciaux',`${S.commerciaux.length} commerciaux`,`<button class="btn p" data-act="comNew">+ Nouveau commercial</button>`)+
+  `<div class="card">${S.commerciaux.length?`<table class="stack"><thead><tr><th>Commercial</th><th>Téléphone</th><th>E-mail</th><th class="n">Devis TS</th><th class="n">Devis mat.</th><th>État</th><th></th></tr></thead><tbody>${S.commerciaux.map(c=>`<tr><td><b>${esc(fullName(c))}</b></td><td>${esc(c.telephone)}</td><td>${esc(c.email)}</td><td class="n">${S.prestations.filter(p=>p.commercial_id===c.id).length}</td><td class="n"><a href="#devis-materiel" data-act="filtCom" data-id="${c.id}">${S.devis.filter(p=>p.commercial_id===c.id).length}</a></td><td>${c.actif===false?'<span class="badge x">Inactif</span>':'<span class="badge g">Actif</span>'}</td><td class="n"><button class="btn sm ghost" data-act="comEdit" data-id="${c.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="commerciaux" data-id="${c.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun commercial pour le moment<br><button class="btn p" data-act="comNew" style="margin-top:12px">+ Ajouter le premier</button></div>'}</div>`}
+function dlgCom(c){c=c||{prenom:'',nom:'',telephone:'',email:'',actif:true};
+  dialog(c.id?'Modifier le commercial':'Nouveau commercial',`<div class="grid g2"><div class="f"><label for="d_pre">Prénom</label><input id="d_pre" value="${esc(c.prenom)}"></div><div class="f"><label for="d_nom">Nom *</label><input id="d_nom" value="${esc(c.nom)}"></div></div>
+  <div class="grid g2"><div class="f"><label for="d_tel">Téléphone</label><input id="d_tel" value="${esc(c.telephone)}"></div><div class="f"><label for="d_mail">E-mail</label><input id="d_mail" value="${esc(c.email)}"></div></div>
+  <div class="f"><label for="d_act">État</label><select id="d_act"><option value="1">Actif</option><option value="0" ${c.actif===false?'selected':''}>Inactif</option></select></div>`,
+  async()=>{const nom=$('#d_nom').value.trim();if(!nom)return toast('Le nom est obligatoire');await save('commerciaux',{...c,prenom:$('#d_pre').value.trim(),nom,telephone:$('#d_tel').value.trim(),email:$('#d_mail').value.trim(),actif:$('#d_act').value==='1'});return true})}
+
+/* ---------- docu admin ---------- */
+function vDocs(){return head('Docu Admin','Contrats, flyers et bulletins à remettre aux clients',`<button class="btn p" data-act="docNew">+ Ajouter un document</button>`)+
+  (S.documents.length?`<div class="grid g3">${S.documents.map(d=>`<div class="card"><h3>${esc(d.nom)}</h3><p class="note" style="margin:6px 0 14px">${esc(d.description)}</p><div class="row">${d.url?`<a class="btn p sm" href="${esc(d.url)}" target="_blank" rel="noopener">Ouvrir le PDF</a>`:''}<button class="btn sm ghost" data-act="docEdit" data-id="${d.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="documents" data-id="${d.id}">Supprimer</button></div>${d.fichier_nom?`<div class="note" style="margin-top:8px">${esc(d.fichier_nom)}</div>`:''}</div>`).join('')}</div>`:'<div class="card empty">Aucun document</div>')}
+function dlgDoc(d){d=d||{nom:'',description:'',url:'',fichier_nom:''};
+  dialog(d.id?'Modifier le document':'Ajouter un document',`<div class="f"><label for="d_nom">Nom *</label><input id="d_nom" value="${esc(d.nom)}"></div><div class="f"><label for="d_desc">Description</label><textarea id="d_desc">${esc(d.description)}</textarea></div><div class="f"><label for="d_url">Lien du fichier (https://…)</label><input id="d_url" value="${esc(d.url)}"></div><div class="f"><label for="d_fn">Nom du fichier</label><input id="d_fn" value="${esc(d.fichier_nom)}"></div>`,
+  async()=>{const nom=$('#d_nom').value.trim();if(!nom)return toast('Le nom est obligatoire');const url=$('#d_url').value.trim();if(url&&!/^(https:\/\/|docs\/)/.test(url))return toast('Le lien doit commencer par https://');await save('documents',{...d,nom,description:$('#d_desc').value,url,fichier_nom:$('#d_fn').value.trim()});return true})}
+
+/* ---------- devis télésurveillance ---------- */
+let qTS='';
+function autoFormule(total){return S.formules.filter(f=>f.marge_min!=null&&f.marge_max!=null&&total>=f.marge_min&&total<=f.marge_max).sort((a,b)=>a.marge_min-b.marge_min)[0]}
+function vTSList(){const l=[...S.prestations].sort((a,b)=>String(b.created).localeCompare(String(a.created))).filter(p=>(p.reference+' '+p.nom_client+' '+(p.commercial_nom||'')).toLowerCase().includes(qTS.toLowerCase()));
+  return head('Devis Télésurveillance',`${S.prestations.length} devis`,`<button class="btn p" data-act="newts">+ Nouveau devis</button>`)+
+  `<div class="card"><input id="qTS" class="search" placeholder="Rechercher (client, référence, commercial)…" value="${esc(qTS)}" style="margin-bottom:10px">
+  ${l.length?`<table class="stack"><thead><tr><th>Référence</th><th>Client</th><th>Commercial</th><th>Formule</th><th class="n">Revient</th><th class="n">Prix de vente</th><th class="n">Abonnement</th><th>Statut</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td>${esc(p.reference)}<div class="note">${fdate(p.date_prestation)}</div></td><td>${esc(p.nom_client)}</td><td>${esc(p.commercial_nom||'—')}</td><td>${esc(p.formule_nom||'—')}</td><td class="n">${eur(p.total_revient)}</td><td class="n"><b>${eur(p.prix_vente)}</b></td><td class="n">${eur(p.prix_abonnement)}/mois</td><td>${statSel('prestations',p)}${sentTag(p)}</td>
+  <td class="n"><button class="btn sm ghost" data-act="tsEdit" data-id="${p.id}">Modifier</button><button class="btn sm ghost" data-act="tsDup" data-id="${p.id}">Dupliquer</button><button class="btn sm ghost" data-act="tsPdf" data-id="${p.id}">PDF</button><button class="btn sm ghost" data-act="tsShare" data-id="${p.id}">Partager</button><button class="btn sm" data-act="valid" data-col="prestations" data-id="${p.id}">${p.envoye_citytec?'Renvoyer à CITYTEC':'Valider'}</button><button class="btn sm ghost del" data-act="del" data-col="prestations" data-id="${p.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune prestation<br><button class="btn p" data-act="newts" style="margin-top:12px">Créez votre premier devis</button></div>'}</div>`}
+async function sendCity(col,id){const d=S[col].find(x=>x.id===id);if(!d)return;const isTS=col==='prestations';
+  if(!navigator.onLine)return toast('Pas de connexion : réessayez quand le téléphone a du réseau');
+  toast('Envoi du devis à CITYTEC…');let pdfo=null;try{pdfo=await pdf(d,isTS?'ts':'mat',true)}catch(e){}
+  const lines=(d.lignes||[]).map(l=>`${l.quantite} × ${l.article_nom} — ${num(l.total).toFixed(2)} €`).join('\n');
+  const f=(withFile)=>{const fd=new FormData();fd.append('_subject',`Devis validé ${d.reference} — ${isTS?d.nom_client:d.client_nom} (${d.commercial_nom||'sans commercial'})`);fd.append('_template','table');fd.append('_captcha','false');
+    fd.append('Référence',d.reference||'');fd.append('Type',isTS?'Devis télésurveillance':'Devis avec achat matériel');fd.append('Client',isTS?d.nom_client:d.client_nom);
+    fd.append('Adresse client',[d.client_adresse,d.client_code_postal,d.client_ville].filter(Boolean).join(' '));fd.append('Téléphone client',d.client_telephone||'');fd.append('E-mail client',d.client_email||d.client_email_adresse||'');
+    fd.append('Commercial',d.commercial_nom||'');fd.append('Description',d.description||'');fd.append('Articles',lines);
+    if(isTS){fd.append('Prix de revient',eur(d.total_revient));fd.append('Formule',`${d.formule_nom||''} (×${d.coefficient})`);fd.append('Prix de vente',eur(d.prix_vente));fd.append('Abonnement mensuel',eur(d.prix_abonnement)+(d.type_client==='professionnel'?' HT':' TTC'))}
+    else{fd.append('Total HT',eur(d.total_ht));fd.append('TVA 20 %',eur(d.montant_tva));fd.append('Total TTC',eur(d.total_ttc))}
+    if(withFile&&pdfo)fd.append('attachment',new File([pdfo.blob],pdfo.name,{type:'application/pdf'}));return fd};
+  const post=async(fd)=>{const r=await fetch('https://formsubmit.co/ajax/'+CITYTEC_MAIL,{method:'POST',headers:{Accept:'application/json'},body:fd});const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);return j};
+  try{try{await post(f(true))}catch(e){await post(f(false))}
+    await save(col,{...d,statut:'accepté',envoye_citytec:new Date().toISOString()});toast('Devis validé et envoyé à CITYTEC')}
+  catch(e){toast("Envoi impossible pour l'instant. Réessayez plus tard.")}}
+const sentTag=p=>p.envoye_citytec?`<div class="note">Envoyé à CITYTEC le ${fdate(p.envoye_citytec)}</div>`:'';
+const statSel=(col,p)=>`<select data-stat="${col}" data-id="${p.id}" style="min-height:36px;padding:4px 8px;width:auto">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${(p.statut||'brouillon')===k?'selected':''}>${v[0]}</option>`).join('')}</select>`;
+function newTS(src,dup){const b={nom_client:'',client_adresse:'',client_code_postal:'',client_ville:'',client_telephone:'',client_email_adresse:'',client_nom_societe:'',client_siret:'',type_client:'residentiel',commercial_id:'',commercial_nom:'',description:'',date_prestation:today(),lignes:[],formule_vente_id:'',manual:false,pick:false,q:''};
+  edit=src?{...b,...JSON.parse(JSON.stringify(src)),manual:!!src.formule_vente_id}:b;
+  if(dup){edit.dupe=true;delete edit.id;delete edit.reference;delete edit.created;edit.statut='brouillon';edit.date_prestation=today()}
+  edit.kind='ts';location.hash==='#devis-ts'?render():location.hash='devis-ts'}
+function calcTS(e){const tot=e.lignes.reduce((s,l)=>s+(num(l.total)),0);let f=S.formules.find(x=>x.id===e.formule_vente_id);const a=autoFormule(tot);
+  if(!e.manual&&a&&(!f||f.id!==a.id)){e.formule_vente_id=a.id;f=a}const co=f?.coefficient||1;return{tot,f,a,co,pv:tot*co}}
+function cliOptions(sel){return `<option value="">Sélectionner un client</option>${S.clients.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(cliLabel(c))}</option>`).join('')}`}
+function comOptions(sel){return `<option value="">— Sélectionner un commercial —</option>${S.commerciaux.filter(c=>c.actif!==false||c.id===sel).map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(fullName(c))}</option>`).join('')}`}
+function linesTable(e,mode){if(!e.lignes.length)return '<div class="empty">Ajoutez des articles depuis le catalogue</div>';
+  return `<table class="stack"><thead><tr><th>Article</th><th>Qté</th>${mode==='mat'?'<th>Unité</th>':''}<th>${mode==='mat'?'PU HT (€)':'P.U. (€)'}</th><th class="n">Total (€)</th><th></th></tr></thead><tbody>${e.lignes.map((l,i)=>`<tr><td>${esc(l.article_nom)}</td><td><input id="lq${i}" data-line="${i}" data-k="quantite" inputmode="decimal" value="${esc(l.quantite)}"></td>${mode==='mat'?`<td>${esc(l.unite||'unité')}</td>`:''}<td><input id="lp${i}" data-line="${i}" data-k="prix_unitaire" inputmode="decimal" value="${esc(l.prix_unitaire)}"></td><td class="n" id="lt${i}">${num(l.total).toFixed(2)}</td><td class="n"><button class="btn sm ghost" data-act="up" data-i="${i}" title="Monter" ${i?'':'disabled'}>↑</button><button class="btn sm ghost del" data-act="lineDel" data-i="${i}">Retirer</button></td></tr>`).join('')}</tbody></table>`}
+function picker(e,mode){if(!e.pick)return '';const l=S.articles.filter(a=>a.actif!==false&&(a.nom+' '+(a.description||'')).toLowerCase().includes((e.q||'').toLowerCase()));
+  return `<div style="margin-top:12px"><input id="qPick" placeholder="Rechercher dans le catalogue…" value="${esc(e.q||'')}"><div class="pick">${l.length?l.map(a=>`<button data-act="addArt" data-id="${a.id}"><span>${esc(a.nom)}</span><b>${eur(mode==='mat'?a.prix_revient*MAJ:a.prix_revient)}</b></button>`).join(''):'<p class="empty">Aucun article trouvé</p>'}</div></div>`}
+function vTSForm(){const e=edit,c=calcTS(e);const d=e.type_client==='professionnel'?'HT':'TTC';
+  return head(e.id?'Modifier le devis':e.dupe?'Dupliquer le devis':'Nouveau devis','Composez votre prestation à partir du catalogue',`<button class="btn" data-act="back">← Retour à la liste</button>`)+
+  `<div class="work"><div class="grid">
+  <div class="card"><h2 style="margin-bottom:12px">Informations client</h2>
+   <div class="grid g3"><div class="f"><label for="e_cli">Client</label><select id="e_cli">${cliOptions(e.client_id)}</select><button class="btn sm ghost" data-act="cliQuick" style="margin-top:4px">+ Nouveau client</button></div>
+   <div class="f"><label for="e_date">Date</label><input id="e_date" type="date" value="${esc(e.date_prestation)}"></div>
+   <div class="f"><label for="e_com">Commercial</label><select id="e_com">${comOptions(e.commercial_id)}</select>${S.commerciaux.length?'':'<div class="note">Aucun commercial : ajoutez-en dans Commerciaux.</div>'}</div></div>
+   <div class="f"><label for="e_desc">Description</label><textarea id="e_desc" placeholder="Description de la prestation">${esc(e.description)}</textarea></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Articles de la prestation</h2><button class="btn" data-act="pick">+ Catalogue</button></div>${picker(e,'ts')}<div style="margin-top:10px">${linesTable(e,'ts')}</div></div>
+  </div>
+  <div class="card recap"><div class="note">Prix de vente</div><div class="big" id="r_pv">${eur(c.pv)}</div>
+   <div class="kv" style="margin-top:12px"><span>Total prix de revient</span><span id="r_tot">${eur(c.tot)}</span></div>
+   <div class="f" style="margin-top:12px"><label for="e_frm">Formule de vente</label><select id="e_frm"><option value="">Choisir une formule</option>${S.formules.map(f=>`<option value="${f.id}" ${e.formule_vente_id===f.id?'selected':''}>${c.a&&c.a.id===f.id?'★ ':''}${esc(f.code)} — ${esc(f.nom)} (×${f.coefficient}) · ${f.marge_min}–${f.marge_max} €</option>`).join('')}</select></div>
+   <div id="r_auto">${!e.manual&&c.f&&c.a&&c.f.id===c.a.id?`<div class="auto">Formule <b>${esc(c.f.nom)}</b> appliquée automatiquement selon le barème</div>`:''}</div>
+   <div class="kv"><span>Coefficient</span><span id="r_co">×${c.co}</span></div>
+   <div class="kv"><span>Marge</span><span id="r_mg">${eur(c.pv-c.tot)}</span></div>
+   <div class="kv"><span>Abonnement mensuel ${d}</span><span id="r_ab">${eur(c.f?.prix_abonnement)}</span></div>
+   <div class="row" style="margin-top:16px"><button class="btn p" data-act="tsSave" ${e.lignes.length?'':'disabled'}>Enregistrer</button><button class="btn p" data-act="tsSaveValid" ${e.lignes.length?'':'disabled'}>Enregistrer et valider</button><button class="btn" data-act="tsPreview" ${e.lignes.length?'':'disabled'}>Aperçu</button><button class="btn" data-act="tsPdfCur" ${e.lignes.length?'':'disabled'}>PDF</button></div></div></div>`}
+function tsPayload(){const e=edit,c=calcTS(e);const o={...e};['manual','pick','q','kind','dupe'].forEach(k=>delete o[k]);
+  return {...o,lignes:e.lignes.map(l=>({...l,quantite:num(l.quantite),prix_unitaire:num(l.prix_unitaire),total:num(l.total)})),reference:e.reference||'PREST-'+stamp(),total_revient:c.tot,formule_nom:c.f?.nom||'',coefficient:c.co,prix_vente:c.pv,prix_abonnement:c.f?.prix_abonnement||0,statut:e.statut||'brouillon'}}
+function tsPaper(p){const d=p.type_client==='professionnel'?'HT':'TTC';
+  return `<div class="paper"><div class="row" style="justify-content:space-between"><img src="${LOGO}" alt="CITYTEC" style="width:140px"><b style="font:700 24px 'Barlow Semi Condensed'">DEVIS</b></div>
+  <div class="row" style="justify-content:space-between;margin:12px 0"><span>Référence : <b>${esc(p.reference)}</b></span><span>Date : ${fdate(p.date_prestation)} · Valable jusqu'au : ${fdate(plus30(p.date_prestation))}</span></div>
+  <div class="row" style="justify-content:space-between;align-items:start;margin-bottom:10px"><div><b>Client</b><br>${esc(p.nom_client||'—')}${p.client_nom_societe?'<br>'+esc(p.client_nom_societe):''}${p.client_adresse?'<br>'+esc(p.client_adresse):''}${(p.client_code_postal||p.client_ville)?'<br>'+esc([p.client_code_postal,p.client_ville].filter(Boolean).join(' ')):''}${p.client_telephone?'<br>'+esc(p.client_telephone):''}</div>${p.commercial_nom?`<div style="text-align:right"><b>Votre contact</b><br>${esc(p.commercial_nom)}</div>`:''}</div>
+  ${p.description?`<p>${esc(p.description)}</p>`:''}<div class="scroll"><table><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">PU (€)</th><th class="n">Total (€)</th></tr></thead><tbody>${p.lignes.map(l=>`<tr><td>${esc(l.article_nom)}</td><td class="n">${l.quantite}</td><td class="n">${num(l.prix_unitaire).toFixed(2)}</td><td class="n">${num(l.total).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+  <div style="margin-top:10px"><div class="kv"><span>Coût matériel ${d}</span><span>${eur(COUT_MAT)}</span></div><div class="kv"><span>Coût installation ${d}</span><span>${eur(COUT_INST)}</span></div><div class="kv"><span>Formule</span><span>${esc(p.formule_nom||'—')} (×${p.coefficient})</span></div>
+  <div class="kv" style="background:#232B2B;color:#fff;padding:9px 10px;border-radius:8px;margin-top:8px"><span>Total abonnement ${d}</span><span>${eur(p.prix_abonnement)} / mois</span></div></div>
+  <p style="text-align:center;color:#888;font-size:12px;margin:14px 0 0">CITYTEC — Télésurveillance assurée par Securitas Technology</p></div>`}
+
+/* ---------- devis matériel ---------- */
+let qMat='',filtCom='';
+function vMatList(){const fc=S.commerciaux.find(c=>c.id===filtCom);const l=[...S.devis].sort((a,b)=>String(b.created).localeCompare(String(a.created))).filter(p=>(!filtCom||p.commercial_id===filtCom)&&(p.reference+' '+p.client_nom+' '+(p.commercial_nom||'')+' '+(p.description||'')).toLowerCase().includes(qMat.toLowerCase()));
+  return head(fc?'Devis — '+esc(fullName(fc)):'Devis avec achat matériel',`Prix catalogue majorés de 30 % · TVA 20 % · ${l.length} devis`,`${fc?'<button class="btn" data-act="filtCom" data-id="">Tous les devis</button>':''}<button class="btn p" data-act="newmat">+ Nouveau devis</button>`)+
+  `<div class="card"><input id="qMat" class="search" placeholder="Rechercher un devis…" value="${esc(qMat)}" style="margin-bottom:10px">
+  ${l.length?`<table class="stack"><thead><tr><th>Référence</th><th>Client</th><th>Commercial</th><th class="n">Total HT</th><th class="n">Total TTC</th><th>Statut</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td>${esc(p.reference)}<div class="note">${fdate(p.created)}</div></td><td>${esc(p.client_nom)}</td><td>${esc(p.commercial_nom||'—')}</td><td class="n">${eur(p.total_ht)}</td><td class="n"><b>${eur(p.total_ttc)}</b></td><td>${statSel('devis',p)}${sentTag(p)}</td>
+  <td class="n"><button class="btn sm ghost" data-act="matEdit" data-id="${p.id}">Modifier</button><button class="btn sm ghost" data-act="matPdf" data-id="${p.id}">PDF</button><button class="btn sm ghost" data-act="matMail" data-id="${p.id}">E-mail</button><button class="btn sm" data-act="valid" data-col="devis" data-id="${p.id}">${p.envoye_citytec?'Renvoyer à CITYTEC':'Valider'}</button><button class="btn sm ghost del" data-act="del" data-col="devis" data-id="${p.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun devis</div>'}</div>`}
+function newMat(src){const b={client_id:'',client_nom:'',client_email:'',commercial_id:'',commercial_nom:'',description:'',lignes:[],pick:false,libre:false,q:''};edit=src?{...b,...JSON.parse(JSON.stringify(src))}:b;edit.kind='mat';location.hash==='#devis-materiel'?render():location.hash='devis-materiel'}
+function calcMat(e){const ht=+e.lignes.reduce((s,l)=>s+num(l.total),0).toFixed(2),tva=+(ht*TVA).toFixed(2);return{ht,tva,ttc:+(ht+tva).toFixed(2)}}
+function vMatForm(){const e=edit,c=calcMat(e);
+  return head(e.id?'Modifier le devis':'Nouveau devis','Prix catalogue majorés de 30 % · TVA 20 %',`<button class="btn" data-act="back">← Mes devis</button>`)+
+  `<div class="work"><div class="grid"><div class="card"><h2 style="margin-bottom:12px">Informations client</h2>
+   <div class="grid g2"><div class="f"><label for="e_cli">Client *</label><select id="e_cli">${cliOptions(e.client_id)}</select><button class="btn sm ghost" data-act="cliQuick" style="margin-top:4px">+ Nouveau client</button></div>
+   <div class="f"><label for="e_com">Commercial</label><select id="e_com">${comOptions(e.commercial_id)}</select></div></div>
+   <div class="f"><label for="e_mail">E-mail du client</label><input id="e_mail" value="${esc(e.client_email)}"></div>
+   <div class="f"><label for="e_desc">Description / objet du devis</label><textarea id="e_desc" placeholder="Description des travaux ou services…">${esc(e.description)}</textarea></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Articles</h2><div class="row"><button class="btn" data-act="pick">+ Catalogue</button><button class="btn" data-act="libre">+ Article libre</button></div></div>
+   ${e.libre?`<div class="grid g3" style="margin-top:12px;align-items:end"><div><label for="l_nom">Désignation *</label><input id="l_nom"></div><div><label for="l_pr">Prix de vente HT (€) *</label><input id="l_pr" inputmode="decimal"></div><div><label for="l_un">Unité</label><input id="l_un" value="unité"></div></div><button class="btn p sm" data-act="libreAdd" style="margin-top:10px">Ajouter au devis</button>`:''}
+   ${picker(e,'mat')}<div style="margin-top:10px">${linesTable(e,'mat')}</div></div></div>
+  <div class="card recap"><div class="note">Total TTC</div><div class="big" id="r_ttc">${eur(c.ttc)}</div>
+   <div class="kv" style="margin-top:12px"><span>Total HT</span><span id="r_ht">${eur(c.ht)}</span></div><div class="kv"><span>TVA (20 %)</span><span id="r_tva">${eur(c.tva)}</span></div>
+   <div class="row" style="margin-top:16px"><button class="btn p" data-act="matSave" ${e.lignes.length&&e.client_nom?'':'disabled'}>Enregistrer</button><button class="btn p" data-act="matSaveValid" ${e.lignes.length&&e.client_nom?'':'disabled'}>Enregistrer et valider</button><button class="btn" data-act="matPdfCur" ${e.lignes.length?'':'disabled'}>PDF</button><button class="btn" data-act="matMailCur" ${e.lignes.length?'':'disabled'}>Envoyer par mail</button></div></div></div>`}
+function matPayload(){const e=edit,c=calcMat(e);const o={...e};['pick','q','libre','kind'].forEach(k=>delete o[k]);return{...o,reference:e.reference||'DEV-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-4),total_ht:c.ht,montant_tva:c.tva,total_ttc:c.ttc,statut:e.statut||'brouillon'}}
+
+/* ---------- PDF ---------- */
+async function pdf(d,kind,ret){if(!window.jspdf)return toast('Le module PDF ne s\'est pas chargé');const{jsPDF}=window.jspdf;const n=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,L=15,R=15,CW=W-L-R;
+  const isTS=kind==='ts',pro=d.type_client==='professionnel',sfx=pro?'HT':'TTC';const com=S.commerciaux.find(c=>c.id===d.commercial_id);
+  n.addImage(LOGO,'PNG',L,12,55,55*91/300);let y=15;n.setFont('helvetica','bold');n.setFontSize(20);n.setTextColor(35,43,43);n.text('DEVIS',W-R,y+8,{align:'right'});y=42;
+  n.setFont('helvetica','normal');n.setFontSize(9);n.setTextColor(100);const dd=isTS?d.date_prestation:d.created;n.text('Référence : '+(d.reference||''),L,y);n.text('Date : '+fdate(dd),W-R,y,{align:'right'});y+=5;n.text("Valable jusqu'au : "+fdate(plus30(dd)),W-R,y,{align:'right'});y+=10;
+  n.setTextColor(0);n.setFont('helvetica','bold');n.setFontSize(10);n.text('Client',L,y);let cy=y+6;n.setFont('helvetica','normal');
+  [isTS?d.nom_client:d.client_nom,pro&&d.client_nom_societe,pro&&d.client_siret&&('SIRET : '+d.client_siret),d.client_adresse,[d.client_code_postal,d.client_ville].filter(Boolean).join(' '),d.client_telephone,d.client_email||d.client_email_adresse].filter(Boolean).forEach(t=>{n.text(String(t),L,cy);cy+=5});
+  let ry=y;const ct=[d.commercial_nom,com?.email,com?.telephone].filter(Boolean);if(ct.length){n.setFont('helvetica','bold');n.text('Votre contact',W-R,ry,{align:'right'});ry+=6}n.setFont('helvetica','normal');[d.commercial_nom,com?.email,com?.telephone].filter(Boolean).forEach(t=>{n.text(t,W-R,ry,{align:'right'});ry+=5});
+  y=Math.max(cy,ry)+4;if(d.description){n.setTextColor(80);const t=n.splitTextToSize(d.description,CW);n.text(t,L,y);y+=t.length*5+3;n.setTextColor(0)}
+  y+=4;n.setFillColor(35,43,43);n.rect(L,y-5,CW,9,'F');n.setTextColor(255);n.setFont('helvetica','bold');n.setFontSize(9);n.text('Désignation',L+3,y+1);n.text('Qté',L+118,y+1,{align:'center'});n.text(isTS?'PU (€)':'PU HT (€)',L+150,y+1,{align:'right'});n.text(isTS?'Total (€)':'Total HT (€)',L+CW-3,y+1,{align:'right'});y+=9;n.setTextColor(0);
+  (d.lignes||[]).forEach((l,i)=>{const t=n.splitTextToSize(l.article_nom||'',100),h=Math.max(9,t.length*4.5+4);if(y+h>H-50){n.addPage();y=20}if(i%2===0){n.setFillColor(251,240,231);n.rect(L,y-4,CW,h,'F')}n.setFont('helvetica','normal');n.text(t,L+3,y+1.5);n.text(String(l.quantite??0),L+118,y+1.5,{align:'center'});n.text(num(l.prix_unitaire).toFixed(2),L+150,y+1.5,{align:'right'});n.setFont('helvetica','bold');n.text(num(l.total).toFixed(2),L+CW-3,y+1.5,{align:'right'});y+=h});
+  y+=8;if(y>H-60){n.addPage();y=20}const bx=L+CW-90,bw=90;const rows=isTS?[['Coût matériel '+sfx,eur(COUT_MAT)],['Coût installation '+sfx,eur(COUT_INST)],['Formule',(d.formule_nom||'—')+' (×'+d.coefficient+')']]:[['Total HT',eur(d.total_ht)],['TVA (20 %)',eur(d.montant_tva)]];
+  n.setFontSize(10);rows.forEach(r=>{n.setFont('helvetica','normal');n.setTextColor(60);n.text(r[0],bx+3,y);n.setTextColor(20);n.setFont('helvetica','bold');n.text(r[1].replace(/ | /g,' '),bx+bw-3,y,{align:'right'});y+=7});
+  n.setFillColor(223,113,29);n.rect(bx,y-5,bw,10,'F');n.setTextColor(255);n.setFontSize(11);n.text(isTS?'Total abonnement '+sfx:'Total TTC',bx+3,y+1.5);n.text((isTS?eur(d.prix_abonnement)+' / mois':eur(d.total_ttc)).replace(/ | /g,' '),bx+bw-3,y+1.5,{align:'right'});
+  n.setFontSize(8);n.setFont('helvetica','normal');n.setTextColor(150);n.text('CITYTEC — Télésurveillance assurée par Securitas Technology',W/2,H-12,{align:'center'});
+  const name=(d.reference||'devis')+'.pdf';const blob=n.output('blob');if(ret)return{blob,name};await deliver(blob,name)}
+async function deliver(blob,name,share){const file=new File([blob],name,{type:'application/pdf'});
+  if(share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('PDF téléchargé')}
+
+/* ---------- e-mail ---------- */
+function mailDlg(d){const to=d.client_email||d.client_email_adresse||'';const com=S.commerciaux.find(c=>c.id===d.commercial_id);
+  const body=`Bonjour,\n\nVeuillez trouver ci-joint notre devis ${d.reference||''}${d.description?' — '+d.description:''}.\n\nTotal HT : ${eur(d.total_ht)}\nTVA (20 %) : ${eur(d.montant_tva)}\nTotal TTC : ${eur(d.total_ttc)}\n\nCe devis est valable 30 jours. Je reste à votre disposition pour toute question.\n\nCordialement,\n${d.commercial_nom||''}\nCITYTEC`;
+  dialog('Envoyer le devis par e-mail',`<div class="f"><label for="m_to">Adresse e-mail du client *</label><input id="m_to" value="${esc(to)}" placeholder="client@exemple.fr"></div><div class="f"><label for="m_body">Message</label><textarea id="m_body" style="min-height:220px">${esc(body)}</textarea></div>
+  <p class="note">1. Téléchargez le PDF. 2. Ouvrez votre messagerie, puis joignez le PDF au message.${com?.email?' Copie : '+esc(com.email):''}</p>
+  <div class="row"><button class="btn p" data-act="mShare">Partager le PDF (Mail, WhatsApp…)</button><button class="btn" data-act="mPdf">Télécharger le PDF</button><a class="btn" id="m_link" href="#" target="_blank" rel="noopener">Ouvrir la messagerie</a><button class="btn" data-act="mCopy">Copier le message</button></div>`,null,{d,cc:com?.email||''});
+  const upd=()=>{const s='Devis '+(d.reference||'')+(d.description?' — '+d.description:'');$('#m_link').href=`mailto:${encodeURIComponent($('#m_to').value)}?subject=${encodeURIComponent(s)}${com?.email?'&cc='+encodeURIComponent(com.email):''}&body=${encodeURIComponent($('#m_body').value)}`};upd();$('#m_to').oninput=upd;$('#m_body').oninput=upd}
+
+/* ---------- dialogue générique ---------- */
+let dlgCtx=null;
+function dialog(title,html,onOk,ctx){dlgCtx={onOk,ctx};$('#layer').innerHTML=`<div class="ov" data-act="ovClose"><div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${html}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="dlgClose">${onOk?'Annuler':'Fermer'}</button>${onOk?'<button class="btn p" data-act="dlgOk">Enregistrer</button>':''}</div></div></div>`;
+  const f0=$('#layer input,#layer select,#layer textarea');f0&&f0.focus()}
+const closeDlg=()=>{$('#layer').innerHTML='';dlgCtx=null};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&dlgCtx)closeDlg()});
+
+/* ---------- événements ---------- */
+let armed=null;
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
+  if(a==='ovClose'&&ev.target!==t)return;
+  const find=(c)=>S[c].find(x=>x.id===id);
+  switch(a){
+  case 'ovClose':case 'dlgClose':closeDlg();break;
+  case 'dlgOk':{t.disabled=true;try{const r=await dlgCtx.onOk();if(r)closeDlg();else t.disabled=false}catch(e){t.disabled=false}break}
+  case 'artNew':dlgArt();break;case 'artEdit':dlgArt(find('articles'));break;
+  case 'frmNew':dlgFrm();break;case 'frmEdit':dlgFrm(find('formules'));break;
+  case 'cliNew':dlgCli();break;case 'cliEdit':dlgCli(find('clients'));break;
+  case 'comNew':dlgCom();break;case 'comEdit':dlgCom(find('commerciaux'));break;
+  case 'docNew':dlgDoc();break;case 'docEdit':dlgDoc(find('documents'));break;
+  case 'del':{const k=t.dataset.col+id;if(armed!==k){armed=k;t.textContent='Confirmer ?';setTimeout(()=>{if(armed===k){armed=null;render()}},3500);break}armed=null;await remove(t.dataset.col,id);toast('Supprimé');break}
+  case 'newts':ev.preventDefault();newTS();break;
+  case 'tsEdit':newTS(find('prestations'));break;case 'tsDup':newTS(find('prestations'),true);break;
+  case 'tsPdf':pdf(find('prestations'),'ts');break;
+  case 'back':edit=null;render();break;
+  case 'pick':edit.pick=!edit.pick;edit.libre=false;render();if(edit.pick)window.__focus='qPick',render();break;
+  case 'libre':edit.libre=!edit.libre;edit.pick=false;render();break;
+  case 'addArt':{const ar=S.articles.find(x=>x.id===id);if(edit.kind==='mat'){const pu=+(ar.prix_revient*MAJ).toFixed(2);const ex=edit.lignes.find(l=>l.article_id===ar.id);if(ex){ex.quantite=num(ex.quantite)+1;ex.total=+(ex.quantite*num(ex.prix_unitaire)).toFixed(2)}else edit.lignes.push({article_id:ar.id,article_nom:ar.nom,unite:ar.unite||'unité',prix_unitaire:pu,quantite:1,total:pu})}
+    else edit.lignes.push({article_id:ar.id,article_nom:ar.nom,quantite:1,prix_unitaire:ar.prix_revient,total:ar.prix_revient});edit.pick=false;edit.q='';render();break}
+  case 'libreAdd':{const nm=$('#l_nom').value.trim(),pr=num($('#l_pr').value);if(!nm||pr<=0)return toast('Désignation et prix obligatoires');edit.lignes.push({article_id:null,article_nom:nm,unite:$('#l_un').value||'unité',prix_unitaire:pr,quantite:1,total:pr});edit.libre=false;render();break}
+  case 'lineDel':edit.lignes.splice(+t.dataset.i,1);render();break;
+  case 'up':{const i=+t.dataset.i;if(i>0){[edit.lignes[i-1],edit.lignes[i]]=[edit.lignes[i],edit.lignes[i-1]];render()}break}
+  case 'cliQuick':dlgCli(null,c=>{setCli(c.id);render()});break;
+  case 'tsSave':{const p=tsPayload();const nid=await save('prestations',p);toast('Devis enregistré');edit=null;render();break}
+  case 'tsSaveValid':{const nid=await save('prestations',tsPayload());edit=null;render();await sendCity('prestations',nid);break}
+  case 'matSaveValid':{if(!edit.client_nom)return toast('Veuillez renseigner le client');const nid=await save('devis',matPayload());edit=null;render();await sendCity('devis',nid);break}
+  case 'valid':{const k='v'+id;if(armed!==k){armed=k;t.textContent='Confirmer l\'envoi ?';setTimeout(()=>{if(armed===k){armed=null;render()}},3500);break}armed=null;await sendCity(t.dataset.col,id);break}
+  case 'tsShare':{const o=await pdf(find('prestations'),'ts',true);if(o)deliver(o.blob,o.name,true);break}
+  case 'tsPreview':dialog('Aperçu du devis',tsPaper(tsPayload()));break;
+  case 'tsPdfCur':pdf(tsPayload(),'ts');break;
+  case 'newmat':newMat();break;case 'matEdit':newMat(find('devis'));break;
+  case 'matPdf':pdf(find('devis'),'mat');break;case 'matMail':mailDlg(find('devis'));break;
+  case 'matSave':{if(!edit.client_nom)return toast('Veuillez renseigner le client');await save('devis',matPayload());toast(edit.id?'Devis mis à jour':'Devis enregistré');edit=null;render();break}
+  case 'matPdfCur':pdf(matPayload(),'mat');break;case 'matMailCur':mailDlg(matPayload());break;
+  case 'mPdf':pdf(dlgCtx.ctx.d,'mat');break;
+  case 'mShare':{const o=await pdf(dlgCtx.ctx.d,'mat',true);if(o)deliver(o.blob,o.name,true);break}
+  case 'mCopy':navigator.clipboard.writeText($('#m_body').value).then(()=>toast('Message copié'),()=>toast('Copie impossible'));break;
+  case 'filtCom':filtCom=id||'';if(location.hash!=='#devis-materiel'){location.hash='devis-materiel'}else render();break;
+  }});
+function setCli(cid){const c=S.clients.find(x=>x.id===cid);const e=edit;e.client_id=cid||'';
+  if(e.kind==='ts'){Object.assign(e,{nom_client:c?cliLabel(c):'',client_adresse:c?.adresse||'',client_code_postal:c?.code_postal||'',client_ville:c?.ville||'',client_telephone:c?.telephone||'',client_email_adresse:c?.email||'',type_client:c?.type_client||'residentiel',client_nom_societe:c?.nom_societe||'',client_siret:c?.siret||''})}
+  else Object.assign(e,{client_nom:c?cliLabel(c):'',client_email:c?.email||'',client_adresse:c?.adresse||'',client_code_postal:c?.code_postal||'',client_ville:c?.ville||'',client_telephone:c?.telephone||'',client_email_adresse:c?.email||'',type_client:c?.type_client||'residentiel',client_nom_societe:c?.nom_societe||'',client_siret:c?.siret||''})}
+document.addEventListener('change',async ev=>{const t=ev.target;
+  if(t.dataset.stat){const p=S[t.dataset.stat].find(x=>x.id===t.dataset.id);await save(t.dataset.stat,{...p,statut:t.value});toast('Statut mis à jour');return}
+  if(!edit)return;
+  if(t.id==='e_cli'){setCli(t.value);render()}
+  else if(t.id==='e_com'){const c=S.commerciaux.find(x=>x.id===t.value);edit.commercial_id=t.value;edit.commercial_nom=c?fullName(c):'';}
+  else if(t.id==='e_frm'){edit.formule_vente_id=t.value;edit.manual=true;render()}
+  else if(t.id==='e_date')edit.date_prestation=t.value;});
+document.addEventListener('input',ev=>{const t=ev.target;
+  const live1=(id,q,v)=>{if(t.id===id){window[q]=t.value;}};
+  if(t.id==='qCat'){qCat=t.value;window.__focus='qCat';render();return}
+  if(t.id==='qCli'){qCli=t.value;window.__focus='qCli';render();return}
+  if(t.id==='qTS'){qTS=t.value;window.__focus='qTS';render();return}
+  if(t.id==='qMat'){qMat=t.value;window.__focus='qMat';render();return}
+  if(!edit)return;
+  if(t.id==='qPick'){edit.q=t.value;window.__focus='qPick';render();return}
+  if(t.id==='e_desc')edit.description=t.value;
+  if(t.id==='e_mail')edit.client_email=t.value;
+  if(t.dataset.line!=null){const l=edit.lignes[+t.dataset.line];l[t.dataset.k]=t.value;l.total=+(num(l.quantite)*num(l.prix_unitaire)).toFixed(2);$('#lt'+t.dataset.line).textContent=l.total.toFixed(2);refreshRecap()}});
+function refreshRecap(){if(edit.kind==='ts'){const prev=edit.formule_vente_id;const c=calcTS(edit);if(prev!==edit.formule_vente_id){const f=document.activeElement?.id;render();if(f){const el=document.getElementById(f);el&&el.focus()}return}
+  $('#r_pv').textContent=eur(c.pv);$('#r_tot').textContent=eur(c.tot);$('#r_co').textContent='×'+c.co;$('#r_mg').textContent=eur(c.pv-c.tot);$('#r_ab').textContent=eur(c.f?.prix_abonnement)}
+  else{const c=calcMat(edit);$('#r_ttc').textContent=eur(c.ttc);$('#r_ht').textContent=eur(c.ht);$('#r_tva').textContent=eur(c.tva)}}
+
+/* ---------- démarrage ---------- */
+{let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  const src=saved||SEED;COLS.forEach(c=>{S[c]=Array.isArray(src[c])?src[c]:(SEED[c]||[]);sortCol(c)});
+  if(saved&&saved.__v!==SEED.__v){['articles','formules','documents'].forEach(c=>{SEED[c].forEach(x=>{if(!S[c].some(y=>y.id===x.id))S[c].push(x)});sortCol(c)})}
+  S.__v=SEED.__v;persist()}
+{const ok=()=>{try{return localStorage.getItem('citytec_acces')==='ok'}catch(e){return false}};const g=document.getElementById('gate');document.getElementById('gateLogo').src=LOGO;
+  if(ok())g.remove();else{document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('gateCode').value.trim()==='2606'){try{localStorage.setItem('citytec_acces','ok')}catch(x){}g.remove()}else{document.getElementById('gateErr').textContent='Code incorrect'}});setTimeout(()=>document.getElementById('gateCode').focus(),50)}}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
