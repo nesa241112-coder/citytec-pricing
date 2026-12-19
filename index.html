@@ -811,9 +811,9 @@ async function showLogin(){const first=await sb.rpc('premier_lancement').then(r=
     try{if(first){if(pw.length<6)throw new Error('Le code doit faire au moins 6 caractères');if(pw!==$('#lg_p2').value)throw new Error('Les deux codes ne correspondent pas');
         const {error}=await sb.rpc('gerer_acces',{p_identifiant:id,p_code:pw,p_commercial_id:$('#lg_c').value,p_role:'direction',p_manager_id:'',p_actif:true});if(error)throw new Error(error.message)}
       const {error}=await sb.auth.signInWithPassword({email:id+SB_DOM,password:pw});if(error)throw new Error(/invalid/i.test(error.message)?'Identifiant ou code incorrect':/banned/i.test(error.message)?'Accès désactivé':error.message);
-      const p=await loadProfil();if(!p||!p.actif){await sb.auth.signOut();throw new Error('Accès désactivé')}
+      const p=await loadProfil();if(!p||!p.actif){await sb.auth.signOut();throw new Error(p?'Accès désactivé':'Profil introuvable, réessayez')}
       g.remove();await startSession(p)}
-    catch(x){er.textContent=x.message||'Connexion impossible';btn.disabled=false;btn.textContent=first?'Créer et entrer':'Entrer'}})}
+    catch(x){if(first&&/Réservé/.test(x.message||'')){g.remove();return showLogin()}er.textContent=x.message||'Connexion impossible';btn.disabled=false;btn.textContent=first?'Créer et entrer':'Entrer'}})}
 async function authBoot(){const g0=$('#gate');if(g0)g0.remove();
   if(!sbInit()){toast('Connexion à la base indisponible');return}
   const cached=lsGet('citytec_me',null);if(cached&&!navigator.onLine){ME=cached;userBar();render();addEventListener('online',()=>startSession(ME),{once:true});return}
