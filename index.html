@@ -128,26 +128,21 @@ nav.bot a.on{color:#fff;background:var(--or)}.g3,.g2{grid-template-columns:minma
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="jspdf.umd.min.js"></script>
+<script src="supabase.js"></script>
 </head>
 <body>
 <div class="app">
 <aside>
   <div class="logo"><img id="logoSide" alt="CITYTEC"></div>
   <nav class="side" id="navSide"></nav>
+  <div id="userBar" style="padding:10px 14px;font-size:14px"></div>
   <small>Télésurveillance assurée par Securitas Technology</small>
 </aside>
 <main id="main"><p class="note">Chargement…</p></main>
 </div>
 <nav class="bot" id="navBot"></nav>
 <div id="layer"></div>
-<div id="gate" style="position:fixed;inset:0;z-index:100;background:#232B2B;display:flex;align-items:center;justify-content:center;padding:20px">
-<form id="gateForm" style="background:#F4F2EF;color:#232B2B;border-radius:16px;padding:26px;width:min(360px,100%);text-align:center">
-<img id="gateLogo" alt="CITYTEC" style="width:190px;max-width:80%;margin-bottom:14px">
-<h2 style="font-size:20px;margin-bottom:12px">Code d'accès</h2>
-<input id="gateCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:12px;color:#232B2B;background:#fff;border-color:#d8d3cc">
-<button class="btn p" style="width:100%">Entrer</button>
-<p id="gateErr" style="color:#b3261e;font-size:14px;min-height:20px;margin:10px 0 0"></p>
-</form></div>
+
 
 <script>
 {
@@ -191,9 +186,9 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 async function save(col,obj){
   const o={...obj};const id=o.id||uid();delete o.id;o.updated=new Date().toISOString();if(!o.created)o.created=o.updated;
   const i=S[col].findIndex(x=>x.id===id);const row={...o,id};if(i>=0)S[col][i]=row;else S[col].push(row);
-  sortCol(col);persist();render();return id}
+  sortCol(col);persist();enqueue(col,S[col].find(x=>x.id===id)||row);render();return id}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Mémoire du téléphone pleine : enregistrement impossible')}}
-async function remove(col,id){S[col]=S[col].filter(x=>x.id!==id);persist();render()}
+async function remove(col,id){const old=S[col].find(x=>x.id===id);S[col]=S[col].filter(x=>x.id!==id);persist();if(old)enqueue(col,old,true);render()}
 function sortCol(c){const k={articles:'nom',clients:'nom',commerciaux:'nom',formules:'marge_min',documents:'nom'}[c];
   S[c].sort((a,b)=>k==='marge_min'?(a.marge_min||0)-(b.marge_min||0):k?String(a[k]||'').localeCompare(String(b[k]||''),'fr'):String(b.created||'').localeCompare(String(a.created||'')))}
 
@@ -344,13 +339,13 @@ function dlgCli(c,after){c=c||{prenom:'',nom:'',nom_societe:'',siret:'',adresse:
 
 /* ---------- commerciaux ---------- */
 function vCom(){return head('Commerciaux',`${S.commerciaux.length} commerciaux`,`<button class="btn p" data-act="comNew">+ Nouveau commercial</button>`)+
-  `<div class="card">${S.commerciaux.length?`<table class="stack"><thead><tr><th>Commercial</th><th>Téléphone</th><th>E-mail</th><th class="n">Devis TS</th><th class="n">Devis mat.</th><th>État</th><th></th></tr></thead><tbody>${S.commerciaux.map(c=>`<tr><td><b>${esc(fullName(c))}</b><div class="note">${ROLES[comRole(c)]}${c.manager_id?' · équipe de '+esc(fullName(S.commerciaux.find(x=>x.id===c.manager_id)||{})):''}</div></td><td>${esc(c.telephone)}</td><td>${esc(c.email)}</td><td class="n">${S.prestations.filter(p=>p.commercial_id===c.id).length}</td><td class="n"><a href="#devis-materiel" data-act="filtCom" data-id="${c.id}">${S.devis.filter(p=>p.commercial_id===c.id).length}</a></td><td>${c.actif===false?'<span class="badge x">Inactif</span>':'<span class="badge g">Actif</span>'}</td><td class="n"><button class="btn sm ghost" data-act="comEdit" data-id="${c.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="commerciaux" data-id="${c.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun commercial pour le moment<br><button class="btn p" data-act="comNew" style="margin-top:12px">+ Ajouter le premier</button></div>'}</div>`}
+  `<div class="card">${S.commerciaux.length?`<table class="stack"><thead><tr><th>Commercial</th><th>Téléphone</th><th>E-mail</th><th class="n">Devis TS</th><th class="n">Devis mat.</th><th>État</th><th></th></tr></thead><tbody>${S.commerciaux.map(c=>`<tr><td><b>${esc(fullName(c))}</b><div class="note">${ROLES[comRole(c)]}${(()=>{const p=PROFILS.find(x=>x.commercial_id===c.id);return p?' · accès : '+esc(p.identifiant)+(p.actif?'':' (désactivé)'):''})()}${c.manager_id?' · équipe de '+esc(fullName(S.commerciaux.find(x=>x.id===c.manager_id)||{})):''}</div></td><td>${esc(c.telephone)}</td><td>${esc(c.email)}</td><td class="n">${S.prestations.filter(p=>p.commercial_id===c.id).length}</td><td class="n"><a href="#devis-materiel" data-act="filtCom" data-id="${c.id}">${S.devis.filter(p=>p.commercial_id===c.id).length}</a></td><td>${c.actif===false?'<span class="badge x">Inactif</span>':'<span class="badge g">Actif</span>'}</td><td class="n"><button class="btn sm ghost" data-act="comEdit" data-id="${c.id}">Modifier</button><button class="btn sm ghost del" data-act="del" data-col="commerciaux" data-id="${c.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun commercial pour le moment<br><button class="btn p" data-act="comNew" style="margin-top:12px">+ Ajouter le premier</button></div>'}</div>`}
 function dlgCom(c){c=c||{prenom:'',nom:'',telephone:'',email:'',actif:true};
   dialog(c.id?'Modifier le commercial':'Nouveau commercial',`<div class="grid g2"><div class="f"><label for="d_pre">Prénom</label><input id="d_pre" value="${esc(c.prenom)}"></div><div class="f"><label for="d_nom">Nom *</label><input id="d_nom" value="${esc(c.nom)}"></div></div>
   <div class="grid g2"><div class="f"><label for="d_tel">Téléphone</label><input id="d_tel" value="${esc(c.telephone)}"></div><div class="f"><label for="d_mail">E-mail</label><input id="d_mail" value="${esc(c.email)}"></div></div>
   <div class="grid g2"><div class="f"><label for="d_role">Statut</label><select id="d_role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${comRole(c)===k?'selected':''}>${v}</option>`).join('')}</select></div><div class="f"><label for="d_mgr">Rattaché au manager</label><select id="d_mgr"><option value="">—</option>${S.commerciaux.filter(x=>x.id!==c.id&&comRole(x)==='manager').map(x=>`<option value="${x.id}" ${c.manager_id===x.id?'selected':''}>${esc(fullName(x))}</option>`).join('')}</select></div></div>
-  <div class="f"><label for="d_act">État</label><select id="d_act"><option value="1">Actif</option><option value="0" ${c.actif===false?'selected':''}>Inactif</option></select></div>`,
-  async()=>{const nom=$('#d_nom').value.trim();if(!nom)return toast('Le nom est obligatoire');await save('commerciaux',{...c,prenom:$('#d_pre').value.trim(),nom,telephone:$('#d_tel').value.trim(),email:$('#d_mail').value.trim(),role:$('#d_role').value,manager_id:$('#d_mgr').value,actif:$('#d_act').value==='1'});return true})}
+  <div class="f"><label for="d_act">État</label><select id="d_act"><option value="1">Actif</option><option value="0" ${c.actif===false?'selected':''}>Inactif</option></select></div>${accessFields(c)}`,
+  async()=>{const nom=$('#d_nom').value.trim();if(!nom)return toast('Le nom est obligatoire');const ident=($('#d_ident')?.value||'').trim(),code=$('#d_code')?.value||'';if(ident&&!PROFILS.find(x=>x.commercial_id===c.id)&&code.length<6)return toast('Code personnel : 6 caractères minimum');if(code&&code.length<6)return toast('Code personnel : 6 caractères minimum');const role=$('#d_role').value,mgr=$('#d_mgr').value,act=$('#d_act').value==='1';const cid=await save('commerciaux',{...c,prenom:$('#d_pre').value.trim(),nom,telephone:$('#d_tel').value.trim(),email:$('#d_mail').value.trim(),role:$('#d_role').value,manager_id:$('#d_mgr').value,actif:$('#d_act').value==='1'});await saveAccess(cid,role,mgr,act);return true})}
 
 /* ---------- docu admin ---------- */
 function vDocs(){return head('Docu Admin','Contrats, flyers et bulletins à remettre aux clients',`<button class="btn p" data-act="docNew">+ Ajouter un document</button>`)+
@@ -387,12 +382,12 @@ const statSel=(col,p)=>`<select data-stat="${col}" data-id="${p.id}" style="min-
 function newTS(src,dup){const b={nom_client:'',client_adresse:'',client_code_postal:'',client_ville:'',client_telephone:'',client_email_adresse:'',client_nom_societe:'',client_siret:'',type_client:'residentiel',commercial_id:'',commercial_nom:'',description:'',date_prestation:today(),lignes:[],formule_vente_id:'',manual:false,pick:false,q:''};
   edit=src?{...b,...JSON.parse(JSON.stringify(src)),manual:!!src.formule_vente_id}:b;
   if(dup){edit.dupe=true;delete edit.id;delete edit.reference;delete edit.created;edit.statut='brouillon';edit.date_prestation=today()}
-  edit.pkey=edit.pkey||uid();edit.kind='ts';location.hash==='#devis-ts'?render():location.hash='devis-ts'}
+  edit.pkey=edit.pkey||uid();if(ME&&!edit.commercial_id&&ME.role!=='direction'){const mc=S.commerciaux.find(x=>x.id===ME.commercial_id);edit.commercial_id=ME.commercial_id;edit.commercial_nom=mc?fullName(mc):''}edit.kind='ts';location.hash==='#devis-ts'?render():location.hash='devis-ts'}
 const isSep=l=>l.option&&l.mode!=='formule';const dpu=l=>isSep(l)&&l.pv_ht!=null?num(l.pv_ht):num(l.prix_unitaire);
 function calcTS(e){const tot=e.lignes.filter(l=>!isSep(l)).reduce((s,l)=>s+(num(l.total)),0);const sep=e.lignes.filter(isSep).reduce((s,l)=>s+num(l.quantite)*(l.pv_ht!=null?num(l.pv_ht):num(l.prix_unitaire)),0);let f=S.formules.find(x=>x.id===e.formule_vente_id);const a=autoFormule(tot);
   if(!e.manual&&a&&(!f||f.id!==a.id)){e.formule_vente_id=a.id;f=a}const co=f?.coefficient||1;return{tot,f,a,co,pv:tot*co,sep}}
 function cliOptions(sel){return `<option value="">Sélectionner un client</option>${S.clients.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(cliLabel(c))}</option>`).join('')}`}
-function comOptions(sel){return `<option value="">— Sélectionner un commercial —</option>${S.commerciaux.filter(c=>c.actif!==false||c.id===sel).map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(fullName(c))}</option>`).join('')}`}
+function comOptions(sel){return `<option value="">— Sélectionner un commercial —</option>${S.commerciaux.filter(c=>(c.actif!==false&&canSee(c))||c.id===sel).map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(fullName(c))}</option>`).join('')}`}
 function linesTable(e,mode){if(!e.lignes.length)return '<div class="empty">Ajoutez des articles depuis le catalogue</div>';
   return `<table class="stack"><thead><tr><th>Article</th><th>Qté</th>${mode==='mat'?'<th>Unité</th>':''}<th>${mode==='mat'?'PU HT (€)':'P.U. (€)'}</th><th class="n">Total (€)</th><th></th></tr></thead><tbody>${e.lignes.map((l,i)=>`<tr><td><div class="thr">${thumb(S.articles.find(x=>x.id===l.article_id))}<div>${esc(l.article_nom)}${mode!=='mat'&&l.option?`<select data-mode="${i}" style="min-height:34px;padding:3px 6px;margin-top:4px;font-size:14px"><option value="separe" ${l.mode!=='formule'?'selected':''}>Payé à part (hors formule)</option><option value="formule" ${l.mode==='formule'?'selected':''}>Incorporé à la formule</option></select>`:''}</div></div></td><td><input id="lq${i}" data-line="${i}" data-k="quantite" inputmode="decimal" value="${esc(l.quantite)}"></td>${mode==='mat'?`<td>${esc(l.unite||'unité')}</td>`:''}<td><input id="lp${i}" data-line="${i}" data-k="prix_unitaire" inputmode="decimal" value="${esc(l.prix_unitaire)}"></td><td class="n" id="lt${i}">${num(l.total).toFixed(2)}</td><td class="n"><button class="btn sm ghost" data-act="up" data-i="${i}" title="Monter" ${i?'':'disabled'}>↑</button><button class="btn sm ghost del" data-act="lineDel" data-i="${i}">Retirer</button></td></tr>`).join('')}</tbody></table>`}
 function picker(e,mode){if(!e.pick)return '';const l=S.articles.filter(a=>a.actif!==false&&(a.nom+' '+(a.description||'')).toLowerCase().includes((e.q||'').toLowerCase()));
@@ -434,7 +429,7 @@ function vMatList(){const fc=S.commerciaux.find(c=>c.id===filtCom);const l=[...S
   `<div class="card"><input id="qMat" class="search" placeholder="Rechercher un devis…" value="${esc(qMat)}" style="margin-bottom:10px">
   ${l.length?`<table class="stack"><thead><tr><th>Référence</th><th>Client</th><th>Commercial</th><th class="n">Total HT</th><th class="n">Total TTC</th><th>Statut</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td>${esc(p.reference)}<div class="note">${fdate(p.created)}</div></td><td>${esc(p.client_nom)}</td><td>${esc(p.commercial_nom||'—')}</td><td class="n">${eur(p.total_ht)}</td><td class="n"><b>${eur(p.total_ttc)}</b></td><td>${statSel('devis',p)}${sentTag(p)}</td>
   <td class="n"><button class="btn sm ghost" data-act="matEdit" data-id="${p.id}">Modifier</button><button class="btn sm ghost" data-act="matPdf" data-id="${p.id}">PDF</button><button class="btn sm ghost" data-act="matMail" data-id="${p.id}">E-mail</button><button class="btn sm" data-act="valid" data-col="devis" data-id="${p.id}">${p.envoye_citytec?'Renvoyer à CITYTEC':'Valider'}</button><button class="btn sm ghost del" data-act="del" data-col="devis" data-id="${p.id}">Supprimer</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun devis</div>'}</div>`}
-function newMat(src){const b={client_id:'',client_nom:'',client_email:'',commercial_id:'',commercial_nom:'',description:'',lignes:[],pick:false,libre:false,q:''};edit=src?{...b,...JSON.parse(JSON.stringify(src))}:b;edit.kind='mat';location.hash==='#devis-materiel'?render():location.hash='devis-materiel'}
+function newMat(src){const b={client_id:'',client_nom:'',client_email:'',commercial_id:'',commercial_nom:'',description:'',lignes:[],pick:false,libre:false,q:''};edit=src?{...b,...JSON.parse(JSON.stringify(src))}:b;if(ME&&!edit.commercial_id&&ME.role!=='direction'){const mc=S.commerciaux.find(x=>x.id===ME.commercial_id);edit.commercial_id=ME.commercial_id;edit.commercial_nom=mc?fullName(mc):''}edit.kind='mat';location.hash==='#devis-materiel'?render():location.hash='devis-materiel'}
 function calcMat(e){const ht=+e.lignes.reduce((s,l)=>s+num(l.total),0).toFixed(2),tva=+(ht*TVA).toFixed(2);return{ht,tva,ttc:+(ht+tva).toFixed(2)}}
 function vMatForm(){const e=edit,c=calcMat(e);
   return head(e.id?'Modifier le devis':'Nouveau devis','Prix catalogue majorés de 30 % · TVA 20 %',`<button class="btn" data-act="back">← Mes devis</button>`)+
@@ -715,7 +710,7 @@ function vRes(){const m=mRes;const signed=S.prestations.filter(p=>p.suivi?.signe
   <div class="card" style="margin-top:16px"><div class="top" style="margin-bottom:8px"><h2>Primes et commissions du mois</h2><span class="note">Calculées sur les ventes installées ce mois-ci</span></div>
   <table class="stack"><thead><tr><th>Commercial</th><th>Statut</th><th class="n">Ventes installées</th><th class="n">Primes ventes</th><th class="n">Prime réseau</th><th class="n">Total</th></tr></thead><tbody>${pr.map(r=>`<tr><td><b>${esc(fullName(r.c))}</b></td><td>${ROLES[r.role]}</td><td class="n">${r.nb}${r.lost?` <span class="badge r">${r.lost} reprise${r.lost>1?'s':''}</span>`:''}</td><td class="n">${eur(r.base)}</td><td class="n">${r.role==='manager'?eur(r.reseau)+`<div class="note">${r.net} vente${r.net>1?'s':''} réseau · 1 % semestriel sur ${eur(semCA(m,r.c.id))} = ${eur(semCA(m,r.c.id)*0.01)}</div>`:'—'}</td><td class="n"><b>${eur(r.tot)}</b></td></tr>`).join('')}</tbody></table>
   <p class="note" style="margin-top:8px">Barème manager : PACK A 100 € à F 600 € · agents : A 75 € à F 500 € HT · prime réseau 50 € par vente d'un agent + 1 % du CA réseau versé par semestre · reprise si résiliation ou impayé dans les 5 mois suivant la signature.</p></div>
-  <p class="note" style="margin-top:12px">Les résultats portent sur les devis enregistrés sur cet appareil.</p>`}
+  <p class="note" style="margin-top:12px">${ME?(ME.role==='direction'?'Résultats de toute l\'équipe.':ME.role==='manager'?'Vos résultats et ceux de votre équipe.':'Vos résultats.'):'Les résultats portent sur les devis enregistrés sur cet appareil.'}</p>`}
 
 /* ---- 10. Export Excel ---- */
 async function exportXlsx(){try{if(!window.XLSX)await loadJs('xlsx.mini.min.js')}catch(e){return toast('Module Excel indisponible hors connexion')}
@@ -751,6 +746,96 @@ document.addEventListener('change',async ev=>{const t=ev.target;
 document.addEventListener('input',ev=>{if(ev.target.id==='qSuivi'){qSuivi=ev.target.value;window.__focus='qSuivi';render()}});
 addEventListener('popstate',()=>{if($('#pres'))presClose()});
 
+/* ===================== BASE PARTAGÉE (Supabase) ===================== */
+const SB_URL='https://ixbweconpvtjhoiayzjy.supabase.co',SB_KEY='sb_publishable_qEOrTJtex_blfGF9EUa0LA_RDj-BhD8',SB_DOM='@equipe.citytec.fr';
+const PUB=['articles','formules','documents','commerciaux'],PRIV=['clients','prestations','devis'];
+let sb=null,ME=null,PROFILS=[],syncing=false,flushing=false;
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let Q=lsGet('citytec_queue',[]);
+function sbInit(){if(sb)return sb;if(!window.supabase)return null;sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'citytec_auth'}});return sb}
+const canSee=c=>!ME||ME.role==='direction'||c.id===ME.commercial_id||(ME.role==='manager'&&c.manager_id===ME.commercial_id);
+function ownerOf(col,row){return row.commercial_id||(ME?ME.commercial_id:null)}
+function enqueue(col,row,deleted){if(!ME)return;if(PUB.includes(col)&&ME.role!=='direction')return;
+  if(PRIV.includes(col)&&!row.commercial_id&&!deleted){row.commercial_id=ME.commercial_id;const r=S[col].find(x=>x.id===row.id);if(r)r.commercial_id=ME.commercial_id}
+  Q=Q.filter(x=>!(x.col===col&&x.id===row.id));Q.push({col,id:row.id,data:row,deleted:!!deleted,commercial_id:PRIV.includes(col)?ownerOf(col,row):null});lsSet('citytec_queue',Q);syncBadge();flush()}
+async function flush(){if(!sb||!ME||flushing||!Q.length||!navigator.onLine)return;flushing=true;
+  try{const batch=Q.slice(0,200);const rows=batch.map(x=>({col:x.col,id:x.id,data:x.data,deleted:x.deleted,commercial_id:x.commercial_id}));
+    const {error}=await sb.from('items').upsert(rows,{onConflict:'col,id'});
+    if(error){console.warn('sync',error);if(/row-level security|permission/i.test(error.message||'')){Q=Q.filter(x=>!batch.includes(x));lsSet('citytec_queue',Q);toast('Une modification n\'a pas pu être enregistrée (droits insuffisants)')}}
+    else{Q=Q.filter(x=>!batch.includes(x));lsSet('citytec_queue',Q)}}
+  catch(e){console.warn(e)}finally{flushing=false;syncBadge();if(Q.length&&navigator.onLine)setTimeout(flush,3000)}}
+async function pull(full){if(!sb||!ME||syncing||!navigator.onLine)return;syncing=true;let changed=false;
+  try{let since=full?'1970-01-01T00:00:00Z':(lsGet('citytec_since','1970-01-01T00:00:00Z'));let more=true;
+    while(more){const {data,error}=await sb.from('items').select('col,id,data,deleted,commercial_id,updated_at').gt('updated_at',since).order('updated_at',{ascending:true}).limit(500);
+      if(error){console.warn(error);break}
+      for(const r of data){if(!S[r.col])continue;if(Q.some(x=>x.col===r.col&&x.id===r.id))continue;const i=S[r.col].findIndex(x=>x.id===r.id);
+        if(r.deleted){if(i>=0){S[r.col].splice(i,1);changed=true}}else{const row={...r.data,id:r.id};if(PRIV.includes(r.col))row.commercial_id=r.commercial_id;if(i>=0)S[r.col][i]=row;else S[r.col].push(row);changed=true}
+        since=r.updated_at}
+      more=data.length===500}
+    lsSet('citytec_since',since);
+    const {data:pr}=await sb.from('profils').select('identifiant,commercial_id,role,manager_id,actif');if(pr)PROFILS=pr;
+    if(changed){COLS.forEach(sortCol);persist();if(!$('.dlg')&&!edit)render()}}
+  catch(e){console.warn(e)}finally{syncing=false;syncBadge()}}
+function syncBadge(){const b=$('#syncB');if(!b)return;b.textContent=!ME?'':!navigator.onLine?'Hors ligne — '+(Q.length?Q.length+' en attente':'à jour'):Q.length?'Envoi… ('+Q.length+')':'Synchronisé'}
+async function loadProfil(){const {data:{user}}=await sb.auth.getUser();if(!user)return null;const {data,error}=await sb.from('profils').select('*').eq('user_id',user.id).maybeSingle();
+  if(error||!data)return null;return data}
+async function startSession(p){ME=p;lsSet('citytec_me',p);
+  const last=lsGet('citytec_last_uid',null);
+  if(last&&last!==p.user_id){PRIV.forEach(c=>S[c]=[]);lsSet('citytec_since','1970-01-01T00:00:00Z');Q=[];lsSet('citytec_queue',Q);persist()}
+  lsSet('citytec_last_uid',p.user_id);
+  if(!lsGet('citytec_migrated_'+p.user_id,false)){
+    const {count}=await sb.from('items').select('id',{count:'exact',head:true}).in('col',PUB);
+    if(p.role==='direction'&&!count)PUB.forEach(c=>S[c].forEach(r=>Q.push({col:c,id:r.id,data:r,deleted:false,commercial_id:null})));
+    PRIV.forEach(c=>S[c].forEach(r=>{const own=r.commercial_id||p.commercial_id;if(p.role==='direction'||own===p.commercial_id)Q.push({col:c,id:r.id,data:{...r,commercial_id:own},deleted:false,commercial_id:own})}));
+    lsSet('citytec_queue',Q);lsSet('citytec_migrated_'+p.user_id,true)}
+  await flush();await pull(false);userBar();render()}
+function userBar(){const n=$('#userBar');if(!n)return;const c=ME&&S.commerciaux.find(x=>x.id===ME.commercial_id);
+  n.innerHTML=ME?`<div style="font-weight:600">${esc(c?fullName(c):ME.identifiant)}</div><div id="syncB" style="opacity:.75;font-size:12px"></div><button class="btn sm" data-act="logout" style="margin-top:6px;background:transparent;color:inherit;border-color:rgba(255,255,255,.35)">Se déconnecter</button>`:'';syncBadge()}
+async function logout(){try{await sb.auth.signOut()}catch(e){}ME=null;lsSet('citytec_me',null);location.reload()}
+/* --- écran de connexion --- */
+async function showLogin(){const first=await sb.rpc('premier_lancement').then(r=>r.data===true).catch(()=>false);
+  const g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:100;background:#232B2B;display:flex;align-items:center;justify-content:center;padding:20px';
+  const inp='style="margin-bottom:10px;color:#232B2B;background:#fff;border-color:#d8d3cc;font-size:17px"';
+  g.innerHTML=`<form id="loginF" style="background:#F4F2EF;color:#232B2B;border-radius:16px;padding:26px;width:min(380px,100%);text-align:center"><img src="${LOGO_UI}" alt="CITYTEC" style="width:190px;max-width:80%;margin-bottom:14px">
+   <h2 style="font-size:20px;margin-bottom:${first?'4px':'14px'}">${first?'Créer le compte Direction':'Connexion'}</h2>${first?'<p class="note" style="margin:0 0 12px">Première utilisation : créez votre accès.</p>':''}
+   ${first?`<select id="lg_c" ${inp}>${S.commerciaux.filter(c=>comRole(c)==='direction').map(c=>`<option value="${c.id}">${esc(fullName(c))}</option>`).join('')}</select>`:''}
+   <input id="lg_i" autocomplete="username" autocapitalize="none" placeholder="Identifiant (ex. lahcen)" ${inp}>
+   <input id="lg_p" type="password" autocomplete="${first?'new-password':'current-password'}" placeholder="Code personnel${first?' (6 caractères min.)':''}" ${inp}>
+   ${first?`<input id="lg_p2" type="password" autocomplete="new-password" placeholder="Confirmer le code" ${inp}>`:''}
+   <button class="btn p" style="width:100%">${first?'Créer et entrer':'Entrer'}</button><p id="lg_e" style="color:#b3261e;font-size:14px;min-height:20px;margin:10px 0 0"></p></form>`;
+  document.body.appendChild(g);setTimeout(()=>$('#lg_i').focus(),50);
+  $('#loginF').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lg_i').value.trim().toLowerCase(),pw=$('#lg_p').value,er=$('#lg_e');er.textContent='';
+    if(!id||!pw)return er.textContent='Identifiant et code obligatoires';
+    const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Connexion…';
+    try{if(first){if(pw.length<6)throw new Error('Le code doit faire au moins 6 caractères');if(pw!==$('#lg_p2').value)throw new Error('Les deux codes ne correspondent pas');
+        const {error}=await sb.rpc('gerer_acces',{p_identifiant:id,p_code:pw,p_commercial_id:$('#lg_c').value,p_role:'direction',p_manager_id:'',p_actif:true});if(error)throw new Error(error.message)}
+      const {error}=await sb.auth.signInWithPassword({email:id+SB_DOM,password:pw});if(error)throw new Error(/invalid/i.test(error.message)?'Identifiant ou code incorrect':/banned/i.test(error.message)?'Accès désactivé':error.message);
+      const p=await loadProfil();if(!p||!p.actif){await sb.auth.signOut();throw new Error('Accès désactivé')}
+      g.remove();await startSession(p)}
+    catch(x){er.textContent=x.message||'Connexion impossible';btn.disabled=false;btn.textContent=first?'Créer et entrer':'Entrer'}})}
+async function authBoot(){const g0=$('#gate');if(g0)g0.remove();
+  if(!sbInit()){toast('Connexion à la base indisponible');return}
+  const cached=lsGet('citytec_me',null);if(cached&&!navigator.onLine){ME=cached;userBar();render();addEventListener('online',()=>startSession(ME),{once:true});return}
+  const {data:{session}}=await sb.auth.getSession();
+  if(session&&cached){ME=cached;userBar();render();if(navigator.onLine){const p=await loadProfil();if(p===null&&navigator.onLine){const {data:{session:s2}}=await sb.auth.getSession();if(!s2){return logout()}}
+      if(p){if(!p.actif)return logout();ME=p;lsSet('citytec_me',p);userBar()}}
+    await startSession(ME);return}
+  if(!navigator.onLine){const g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:100;background:#232B2B;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center';g.innerHTML='<p>Première connexion : il faut une connexion internet.<br>Réessayez une fois connecté.</p>';document.body.appendChild(g);addEventListener('online',()=>location.reload(),{once:true});return}
+  showLogin()}
+/* --- accès des commerciaux (Direction) --- */
+function accessFields(c){if(!ME||ME.role!=='direction')return '';const p=PROFILS.find(x=>x.commercial_id===c.id);
+  return `<div class="card" style="background:#fbe9db;border:0;margin-top:6px;padding:12px"><b>Accès à l'appli</b>${p?`<div class="note">Identifiant actuel : <b>${esc(p.identifiant)}</b>${p.actif?'':' · accès désactivé'}</div>`:'<div class="note">Pas encore d\'accès.</div>'}
+  <div class="grid g2" style="margin-top:8px"><div class="f"><label for="d_ident">Identifiant</label><input id="d_ident" autocapitalize="none" value="${esc(p?p.identifiant:'')}" placeholder="ex. lahcen"></div><div class="f"><label for="d_code">${p?'Nouveau code (laisser vide pour garder)':'Code personnel (6 caractères min.)'}</label><input id="d_code" type="password" autocomplete="new-password"></div></div></div>`}
+async function saveAccess(cid,role,mgr,actif){if(!ME||ME.role!=='direction')return;const ident=($('#d_ident')?.value||'').trim().toLowerCase(),code=$('#d_code')?.value||'';const p=PROFILS.find(x=>x.commercial_id===cid);
+  if(!ident&&!p)return;if(!navigator.onLine)return toast('Accès non modifié : pas de connexion internet');
+  const {error}=await sb.rpc('gerer_acces',{p_identifiant:ident||p.identifiant,p_code:code||null,p_commercial_id:cid,p_role:role,p_manager_id:mgr||'',p_actif:actif});
+  if(error)return toast('Accès : '+error.message);toast(p?'Accès mis à jour':'Accès créé : '+(ident||p.identifiant));pull(false)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act="logout"]');if(t){logout()}});
+addEventListener('online',()=>{syncBadge();flush();pull(false)});addEventListener('offline',syncBadge);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();pull(false)}});
+setInterval(()=>{if(!document.hidden){flush();pull(false)}},60000);
+
 /* ---------- démarrage ---------- */
 {let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   const src=saved||SEED;COLS.forEach(c=>{S[c]=Array.isArray(src[c])?src[c]:(SEED[c]||[]);sortCol(c)});
@@ -766,9 +851,7 @@ addEventListener('popstate',()=>{if($('#pres'))presClose()});
   if(saved&&(saved.__v||1)<19){S.articles=S.articles.map(a=>{const n=SEED.articles.find(x=>x.id===a.id);return n&&n.image&&!a.image?{...a,image:n.image}:a})}
   if(saved&&saved.__v!==SEED.__v){['articles','formules','documents','commerciaux'].forEach(c=>{SEED[c].forEach(x=>{if(!S[c].some(y=>y.id===x.id))S[c].push(x)});sortCol(c)})}
   S.__v=SEED.__v;persist()}
-{const ok=()=>{try{return localStorage.getItem('citytec_acces')==='ok'}catch(e){return false}};const g=document.getElementById('gate');document.getElementById('gateLogo').src=LOGO_UI;
-  if(ok())g.remove();else{document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('gateCode').value.trim()==='2606'){try{localStorage.setItem('citytec_acces','ok')}catch(x){}g.remove()}else{document.getElementById('gateErr').textContent='Code incorrect'}});setTimeout(()=>document.getElementById('gateCode').focus(),50)}}
-render();
+render();authBoot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
